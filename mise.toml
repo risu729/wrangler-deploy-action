@@ -9,7 +9,7 @@ hk = "2.15.0"
 bats = "1.14.0"
 jactionlint = "v2.7.0"
 # required for jactionlint
-shellcheck = "0.11.0"
+shellcheck = "0.12.0"
 ghalint = "1.6.0"
 pinact = "5.0.2"
 zizmor = "1.33.1"
