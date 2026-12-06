@@ -17,7 +17,7 @@ tombi = "1.11.4"
 shfmt = "3.15.0"
 yamlfmt = "0.21.0"
 # required for pypi backend
-uv = "0.13.12"
+uv = "0.13.13"
 yamllint = "1.38.0"
 typos = "1.53.0"
 "npm:semantic-release" = "26.0.1"
