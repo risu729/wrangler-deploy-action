@@ -363,10 +363,10 @@ checksum = "sha256:3a86e25cddbf8d669289f91130c59ba6b0d4a0f4726a5a1d85f26ea508069
 url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-win-x64.zip"
 
 [[tools."npm:semantic-release"]]
-version = "26.0.1"
-aube = { path = ".mise/locks/npm-semantic-release/26.0.1", digest = "sha256:000afcd8140a7c3f564830fb7bdb8a232cf7ee243cad3468eb0ec2eaa7ab9031" }
+version = "26.0.2"
+aube = { path = ".mise/locks/npm-semantic-release/26.0.2", digest = "sha256:0f3e9c2de9fdfa40ca558f63647e330efad60521f4b351858af839c4a3809a85" }
 backend = "npm:semantic-release"
-specifiers = ["26.0.1"]
+specifiers = ["26.0.2"]
 
 [[tools.pinact]]
 version = "5.0.2"
