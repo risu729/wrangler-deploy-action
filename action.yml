@@ -7,7 +7,8 @@ branding:
   color: orange
 inputs:
   mode:
-    description: 'Operation: worker-preview, delete-preview, preview-or-dry-run, dry-run, or production.'
+    description: >-
+      Operation: worker-preview, delete-preview, preview-or-dry-run, dry-run, or production.
     required: true
   working-directory:
     description: Project directory relative to GITHUB_WORKSPACE.
@@ -19,7 +20,8 @@ inputs:
     description: Mode recorded by cf build; passed to cf with --mode.
     default: production
   preview-name:
-    description: Exact Preview name required for worker-preview and delete-preview (for example pr-123).
+    description: >-
+      Exact Preview name required for worker-preview and delete-preview (for example pr-123).
   preview-alias:
     description: Stable version preview alias required by preview-or-dry-run.
   cloudflare-account-id:
@@ -29,14 +31,17 @@ inputs:
   secrets-json:
     description: Optional JSON object of string secrets uploaded with the production version.
   production-strategy:
-    description: versions (default) or deploy; deploy applies Container applications and triggers together. Also selects the dry-run validation path.
+    description: >-
+      versions (default) or deploy; deploy applies Container applications and triggers together.
+      Also selects the dry-run validation path.
     default: versions
   deploy-triggers:
-    description: Explicitly apply configured routes, domains and other triggers after production deployment.
-    default: 'false'
+    description: >-
+      Explicitly apply configured routes, domains and other triggers after production deployment.
+    default: "false"
 outputs:
   effective-mode:
-    description: 'Operation performed, including worker-preview or delete-preview.'
+    description: Operation performed, including worker-preview or delete-preview.
     value: ${{ steps.deploy.outputs.effective-mode }}
   version-id:
     description: Uploaded Worker version UUID (empty for dry runs).

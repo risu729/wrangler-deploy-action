@@ -1,10 +1,10 @@
 amends
-  "https://raw.githubusercontent.com/risu729/hk-config/v3.2.2/presets.pkl"
+  "https://raw.githubusercontent.com/risu729/hk-config/v4.0.0/presets.pkl"
 
 import
-  "https://raw.githubusercontent.com/risu729/hk-config/v3.2.2/helpers.pkl"
+  "https://raw.githubusercontent.com/risu729/hk-config/v4.0.0/helpers.pkl"
 
-local picked =
+steps =
   helpers.pick(new Listing {
     "github-actions"
     "tombi"
@@ -15,19 +15,3 @@ local picked =
     "typos"
     "hygiene"
   })
-
-local yaml = picked["yaml"] as Group
-
-steps = (picked) {
-  ["yaml"] = (yaml) {
-    steps = (yaml.steps) {
-      ["yamllint"] = (yaml.steps["yamllint"]) {
-        // mise generates this dependency lockfile; preserve its digest.
-        exclude = (yaml.steps["yamllint"] as Step).exclude!! + List("**/aube-lock.yaml")
-      }
-      ["yamlfmt"] = (yaml.steps["yamlfmt"]) {
-        exclude = (yaml.steps["yamlfmt"] as Step).exclude!! + List("**/aube-lock.yaml")
-      }
-    }
-  }
-}
