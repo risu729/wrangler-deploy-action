@@ -216,10 +216,15 @@ hk-config uses renovate-config.
 This action is also called by other repositories of risu729 outside these six.
 Before a change that callers may notice, check every caller that is not
 archived. Find them with
-`gh search code risu729/wrangler-deploy-action --owner risu729`. Code search
-covers only default branches and excludes forks, and its results do not show
-whether a repository is archived, so check each one with
-`gh api repos/risu729/<repo> --jq .archived` and skip archived ones. Before
+`gh api -X GET search/code -f q='risu729/wrangler-deploy-action user:risu729'`,
+and count only a `uses:` line under `.github/workflows`; a repository that only
+mentions the action in its documentation is not a caller. Code search covers
+only default branches and excludes forks, so it misses a caller that exists only
+in an open pull request. Its results do not show whether a repository is
+archived, so list the repositories that are not archived with
+`gh api -X GET search/repositories -f q='user:risu729 archived:false'`, skip
+callers missing from that list, and check the listed repositories that code
+search did not return for callers in open pull requests. Before
 changing a shared configuration, follow its AGENTS.md.
 
 When a change needs callers to adapt, update them instead of adding backward
