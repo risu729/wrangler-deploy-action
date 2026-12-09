@@ -5,7 +5,7 @@ min_version = "2026.10.19"
 [tools]
 node = "26.14.0"
 bun = "1.4.5"
-hk = "2.15.0"
+hk = "2.16.0"
 bats = "1.14.0"
 jactionlint = "v2.7.1"
 # required for jactionlint
