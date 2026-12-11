@@ -97,6 +97,6 @@ verify_script_settings() {
 			printf -v sleep_time '%d.%03d' "$((remaining / 1000))" "$((remaining % 1000))"
 			sleep "${sleep_time}"
 		fi
-		(($(deployment_now_ms) < deadline)) || script_settings_expired
+		deployment_before "${deadline}" || script_settings_expired
 	done
 }

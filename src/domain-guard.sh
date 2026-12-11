@@ -2,7 +2,7 @@
 # shellcheck disable=SC2154
 
 prepare_domain_guard() {
-	local configs=() config
+	local configs=() config origin_count
 	if ! jq --slurp --exit-status --arg account "${account_id}" '
 		length == 1 and (.[0] | type == "object" and
 		((has("accountId") | not) or .accountId == $account))
@@ -28,7 +28,8 @@ prepare_domain_guard() {
 		fail 'domain_guard_build_output_invalid'
 	fi
 	domain_guard_enabled=false
-	if [[ $(jq 'length' "${output_directory}/domain-origins.json") != 0 ]]; then
+	origin_count="$(jq 'length' "${output_directory}/domain-origins.json")" || fail 'domain_guard_build_output_invalid'
+	if [[ ${origin_count} != 0 ]]; then
 		command -v curl >/dev/null 2>&1 || fail 'domain_guard_curl_required'
 		[[ ${account_id} =~ ^[a-zA-Z0-9_-]+$ && ${worker} =~ ^[a-zA-Z0-9_-]+$ ]] || fail 'domain_guard_identity_invalid'
 		[[ ${api_token} != *$'\n'* && ${api_token} != *$'\r'* ]] || fail 'domain_guard_token_invalid'

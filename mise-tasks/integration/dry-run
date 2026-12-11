@@ -3,7 +3,7 @@
 
 set -euo pipefail
 
-readonly repo_root="${MISE_PROJECT_ROOT}"
+readonly repo_root="${MISE_PROJECT_ROOT:?}"
 temporary_directory="$(mktemp -d)"
 readonly temporary_directory
 trap 'rm -rf -- "${temporary_directory}"' EXIT
