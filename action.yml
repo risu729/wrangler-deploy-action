@@ -39,6 +39,11 @@ inputs:
     description: >-
       Explicitly apply configured routes, domains and other triggers after production deployment.
     default: "false"
+  provision:
+    description: >-
+      production-strategy deploy only: false passes --no-provision, so cf does not create resources
+      for bindings that need them.
+    default: "true"
   durable-objects-code-update-mode:
     description: >-
       Production only: immediate or deferred, how active Durable Objects adopt the new code.
@@ -96,6 +101,7 @@ runs:
         INPUT_SECRETS_JSON: ${{ inputs.secrets-json }}
         INPUT_PRODUCTION_STRATEGY: ${{ inputs.production-strategy }}
         INPUT_DEPLOY_TRIGGERS: ${{ inputs.deploy-triggers }}
+        INPUT_PROVISION: ${{ inputs.provision }}
         INPUT_DURABLE_OBJECTS_CODE_UPDATE_MODE: ${{ inputs.durable-objects-code-update-mode }}
         INPUT_DURABLE_OBJECTS_CODE_UPDATE_MAX_DELAY: >-
           ${{ inputs.durable-objects-code-update-max-delay }}

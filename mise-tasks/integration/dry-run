@@ -26,6 +26,8 @@ cd "${repo_root}/tests/fixtures/worker"
 "${repo_root}/src/deploy.sh"
 export INPUT_PRODUCTION_STRATEGY=deploy
 "${repo_root}/src/deploy.sh"
+# The pinned cf must accept --no-provision, which the action passes for provision: 'false'.
+INPUT_PROVISION=false "${repo_root}/src/deploy.sh"
 # Exercise the real cf structured deploy contract without authenticating.
 WRANGLER_OUTPUT_FILE_PATH="${temporary_directory}/deploy.jsonl" \
 	./node_modules/.bin/cf deploy --prebuilt --mode production --worker worker --dry-run

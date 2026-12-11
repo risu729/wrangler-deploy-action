@@ -18,6 +18,7 @@ readonly api_token="${INPUT_CLOUDFLARE_API_TOKEN:-}"
 readonly secrets_json="${INPUT_SECRETS_JSON:-}"
 readonly production_strategy="${INPUT_PRODUCTION_STRATEGY:-versions}"
 readonly deploy_triggers="${INPUT_DEPLOY_TRIGGERS:-false}"
+readonly provision="${INPUT_PROVISION:-true}"
 readonly code_update_mode="${INPUT_DURABLE_OBJECTS_CODE_UPDATE_MODE:-}"
 readonly code_update_max_delay="${INPUT_DURABLE_OBJECTS_CODE_UPDATE_MAX_DELAY:-}"
 readonly workspace="${GITHUB_WORKSPACE:-${PWD}}"
@@ -46,6 +47,14 @@ case "${deploy_triggers}" in
 true | false) ;;
 *) fail 'deploy-triggers must be true or false.' ;;
 esac
+case "${provision}" in
+true | false) ;;
+*) fail 'provision must be true or false.' ;;
+esac
+# cf workers versions create always provisions; only cf deploy has --no-provision.
+if [[ ${provision} == false && ${production_strategy} != deploy ]]; then
+	fail 'provision false requires production-strategy deploy.'
+fi
 if [[ ${deploy_triggers} == true && ${mode} != production ]]; then
 	fail 'deploy-triggers is only supported in production mode.'
 fi
@@ -172,7 +181,11 @@ if [[ ${production_strategy} == deploy ]]; then
 	# cf owns Container images, application updates, and trigger synchronization.
 	# It deploys the prebuilt Worker once; do not activate another version later.
 	upload_type=deploy
-	run_cf deploy "${arguments[@]}" "${code_update_arguments[@]}"
+	deploy_arguments=()
+	if [[ ${provision} == false ]]; then
+		deploy_arguments+=(--no-provision)
+	fi
+	run_cf deploy "${arguments[@]}" "${deploy_arguments[@]}" "${code_update_arguments[@]}"
 else
 	run_cf workers versions create "${arguments[@]}"
 fi
