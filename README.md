@@ -13,7 +13,8 @@ transitive binaries are ignored.
 
 CI builds and dry-runs a fixture Worker with the cf version pinned in
 [`tests/fixtures/worker/package.json`](tests/fixtures/worker/package.json).
-cf is beta: pin its version and verify upgrades.
+Pin cf's version and verify each upgrade: a release can change the commands and
+flags this action calls.
 Version uploads and full deployments still use `WRANGLER_OUTPUT_FILE_PATH` internally for structured
 metadata. Workers Previews use the documented JSON stdout response instead.
 Human-readable terminal output is never parsed.

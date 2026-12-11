@@ -26,7 +26,7 @@ cd "${repo_root}/tests/fixtures/worker"
 "${repo_root}/src/deploy.sh"
 export INPUT_PRODUCTION_STRATEGY=deploy
 "${repo_root}/src/deploy.sh"
-# Exercise the real beta structured deploy contract without authenticating.
+# Exercise the real cf structured deploy contract without authenticating.
 WRANGLER_OUTPUT_FILE_PATH="${temporary_directory}/deploy.jsonl" \
 	./node_modules/.bin/cf deploy --prebuilt --mode production --worker worker --dry-run
 jq --slurp --exit-status '

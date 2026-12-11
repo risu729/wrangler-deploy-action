@@ -66,7 +66,7 @@ installs every configured tool first. `experimental = true` stays while
   Worker name. Never rebuild or silently install a CLI.
 - Preserve Worker-scoped tokens by keeping trigger synchronization opt-in.
   Additional permissions depend on the resources explicitly synchronized.
-- `cf` beta still writes version metadata to `WRANGLER_OUTPUT_FILE_PATH`.
+- `cf` still writes version metadata to `WRANGLER_OUTPUT_FILE_PATH`.
   Verify this contract and deployment readback when upgrading the tested CLI.
 
 ## Releases
@@ -268,12 +268,12 @@ new version when they are unclear, and follow the merge rules in
 hand; Renovate automerges what its settings allow. When a major update fails a
 condition, do not change code for it; report to the owner what it would need.
 
-A `cf` update in the fixture's
-[`package.json`](tests/fixtures/worker/package.json) is a prerelease bump that
-Renovate automerges once CI passes, but `cf` beta releases can change commands
-and flags that the action calls. When CI fails on one, or a caller's deploy
-breaks after one, fix the action with a `fix:` commit so that a release is
-published, as for `--preview-name` in cf 1.0.0-beta.32.
+Renovate automerges a minor or patch `cf` update in the fixture's
+[`package.json`](tests/fixtures/worker/package.json) once CI passes, and a
+major one waits as above. Any `cf` release can change commands and flags that
+the action calls. When CI fails on one, or a caller's deploy breaks after one,
+fix the action with a `fix:` commit so that a release is published, as for
+`--preview-name` in cf 1.0.0-beta.32.
 
 The [shared preset][preset] (consumers pin a release of it, so check the pinned
 tag when it differs from `main`) waits one day after a timestamped release
