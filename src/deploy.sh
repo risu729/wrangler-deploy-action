@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 
 set -euo pipefail
+# Command substitutions, such as the one around resolve_working_directory, stop on failure too.
+shopt -s inherit_errexit
 
 script_directory="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly script_directory
@@ -62,7 +64,7 @@ deployment_readback_available=false
 if [[ ${mode} == production ]]; then
 	[[ ${account_id} =~ ^[a-zA-Z0-9_-]+$ && ${worker} =~ ^[a-zA-Z0-9_-]+$ ]] || fail 'Invalid account ID or Worker name.'
 	[[ ${api_token} != *$'\n'* && ${api_token} != *$'\r'* ]] || fail 'Invalid API token.'
-	if command -v curl >/dev/null 2>&1 && [[ $(date +%s%3N 2>/dev/null) =~ ^[0-9]+$ ]]; then
+	if command -v curl >/dev/null 2>&1 && [[ $(date +%s%3N 2>/dev/null || true) =~ ^[0-9]+$ ]]; then
 		deployment_readback_available=true
 		# Load trusted readback code before any version upload or activation.
 		# shellcheck source=src/deployment-readback.sh
@@ -205,7 +207,8 @@ if [[ ${effective_mode} == production ]]; then
 	fi
 	if [[ ${deployment_readback_available} == true ]]; then
 		# The common schema check must not let verification outlive its original budget.
-		(($(deployment_now_ms) < deployment_readback_deadline)) || fail 'deployment_readback_pending'
+		readback_now_ms="$(deployment_now_ms)"
+		((readback_now_ms < deployment_readback_deadline)) || fail 'deployment_readback_pending'
 	fi
 	if [[ ${production_strategy} == deploy ]]; then
 		verify_script_settings
