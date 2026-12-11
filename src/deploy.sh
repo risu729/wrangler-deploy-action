@@ -133,7 +133,7 @@ umask 077
 output_directory="$(mktemp -d "${temporary_root%/}/cf-deploy-action.XXXXXX")"
 readonly output_directory
 trap 'rm -rf -- "${output_directory}"' EXIT
-# cf beta currently retains the deployment backend's structured output contract.
+# cf still writes the deployment backend's structured output records here.
 export WRANGLER_OUTPUT_FILE_PATH="${output_directory}/upload.jsonl"
 export CLOUDFLARE_ACCOUNT_ID="${account_id}"
 export CLOUDFLARE_API_TOKEN="${api_token}"

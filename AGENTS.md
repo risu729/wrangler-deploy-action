@@ -44,6 +44,11 @@ The provider skips the install while `package.json` and `bun.lock` are unchanged
 and `node_modules` exists. Do not add a `bun install` to a task, a script or a
 CI step.
 
+The fixture's [`bunfig.toml`](tests/fixtures/worker/bunfig.toml) makes Bun
+resolve only versions published at least one day ago, transitive dependencies
+included, when `bun add`, `bun update` or a Renovate lock update resolves a new
+version. The frozen install keeps what `bun.lock` pins.
+
 The provider is not `auto = true`, unlike the providers in the related
 repositories: `mise run` and `mise exec` would then install the fixture's
 packages before `check`, `test` and `release`, which do not use them.
@@ -61,7 +66,7 @@ installs every configured tool first. `experimental = true` stays while
   Worker name. Never rebuild or silently install a CLI.
 - Preserve Worker-scoped tokens by keeping trigger synchronization opt-in.
   Additional permissions depend on the resources explicitly synchronized.
-- `cf` beta still writes version metadata to `WRANGLER_OUTPUT_FILE_PATH`.
+- `cf` still writes version metadata to `WRANGLER_OUTPUT_FILE_PATH`.
   Verify this contract and deployment readback when upgrading the tested CLI.
 
 ## Releases
@@ -72,18 +77,20 @@ the commit and creates a GitHub release. The tag points at the committed
 `action.yml` and shell scripts; there is no build step or generated bundle. The
 release job does not wait for CI, so merging a PR releases whatever its commit
 type implies. With the default `releaseRules` of
-`@semantic-release/commit-analyzer` (13.0.1, as resolved by
-`npm:semantic-release` 25.0.9; `lib/default-release-rules.js`):
+`@semantic-release/commit-analyzer` (14.0.0-beta.5, as resolved by
+`npm:semantic-release` 26.0.2 in its aube lock under `.mise/locks/`;
+`lib/default-release-rules.js`):
 
 - `feat` releases a minor version.
 - `fix` and `perf` release a patch version. A revert releases a patch only when
   its message contains `This reverts commit <sha>`, as GitHub's Revert button
-  produces; a bare `revert:` header releases nothing.
+  produces (the `revertPattern` of `conventional-changelog-angular` 9.4.0,
+  `src/parser.js`); a bare `revert:` header releases nothing.
 - A `BREAKING CHANGE:` footer, or `!` after the type such as
   `feat!: drop the prebuilt input`, releases a major version, even with a type
   such as `chore!:`. [`.releaserc.json`](.releaserc.json) sets
   `breakingHeaderPattern` for both the commit analyzer and the release notes
-  generator, and `conventional-commits-parser` (6.4.0; `dist/CommitParser.js`)
+  generator, and `conventional-commits-parser` (7.1.4; `dist/CommitParser.js`)
   adds a `BREAKING CHANGE` note when it matches, so the release notes list the
   commit under BREAKING CHANGES too.
 - Other types, such as `chore`, `ci`, `docs`, `refactor`, `build` and `test`,
@@ -98,6 +105,10 @@ pin the full commit SHA with the tag as a comment, for example
 and receive a release only when Renovate updates that pin. The README examples
 use the placeholder `V3_COMMIT_SHA` on purpose instead of a real pin, so no
 Renovate custom manager updates them.
+
+The release job installs mise and its tools with `cache: false`, like the
+release jobs of the shared configuration repositories, so the job that pushes
+tags never restores a cache entry that another workflow run wrote.
 
 ## Change Workflow
 
@@ -119,6 +130,11 @@ Renovate custom manager updates them.
   job runs only to fail when another job failed or was cancelled, so it shows as
   skipped when everything passed. CodeQL is also required. Never skip, disable
   or weaken a test or check to get CI green.
+- The [`mise audit`](.github/workflows/mise-audit.yml) workflow reports known
+  vulnerabilities of the tool versions in `mise.toml` as code scanning alerts,
+  on pull requests, on `main` and daily. A finding does not fail the job; the
+  job fails only when the audit cannot run. `mise upgrade --vulnerable` updates
+  the affected tools.
 - Do not write an ADR, code or a PR for a design still under discussion with the
   owner. Propose it to the owner first and start only after explicit approval.
 - Branches of merged PRs are deleted automatically. Delete branches of closed or
@@ -252,12 +268,12 @@ new version when they are unclear, and follow the merge rules in
 hand; Renovate automerges what its settings allow. When a major update fails a
 condition, do not change code for it; report to the owner what it would need.
 
-A `cf` update in the fixture's
-[`package.json`](tests/fixtures/worker/package.json) is a prerelease bump that
-Renovate automerges once CI passes, but `cf` beta releases can change commands
-and flags that the action calls. When CI fails on one, or a caller's deploy
-breaks after one, fix the action with a `fix:` commit so that a release is
-published, as for `--preview-name` in cf 1.0.0-beta.32.
+Renovate automerges a minor or patch `cf` update in the fixture's
+[`package.json`](tests/fixtures/worker/package.json) once CI passes, and a
+major one waits as above. Any `cf` release can change commands and flags that
+the action calls. When CI fails on one, or a caller's deploy breaks after one,
+fix the action with a `fix:` commit so that a release is published, as for
+`--preview-name` in cf 1.0.0-beta.32.
 
 The [shared preset][preset] (consumers pin a release of it, so check the pinned
 tag when it differs from `main`) waits one day after a timestamped release

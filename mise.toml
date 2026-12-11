@@ -1,6 +1,6 @@
 #:schema https://mise.jdx.dev/schema/mise.json
 
-min_version = "2026.10.19"
+min_version = "2026.11.15"
 
 [tools]
 node = "26.15.0"
@@ -40,7 +40,8 @@ description = "Run hk linters and formatters."
 usage = '''
 flag "--lint" help="Run hk check instead of fix"
 '''
-run = "hk {% if usage.lint %}check{% else %}fix{% endif %} --all --no-progress --no-fail-fast"
+# In GitHub Actions, hk also reports findings as annotations and a job summary.
+run = "hk {% if usage.lint %}check{% else %}fix{% endif %} {% if env.GITHUB_ACTIONS is defined %}--github-annotations {% endif %}--all --no-progress --no-fail-fast"
 
 [tasks.test]
 description = "Run deploy action tests."

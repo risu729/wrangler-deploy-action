@@ -13,7 +13,8 @@ transitive binaries are ignored.
 
 CI builds and dry-runs a fixture Worker with the cf version pinned in
 [`tests/fixtures/worker/package.json`](tests/fixtures/worker/package.json).
-cf is beta: pin its version and verify upgrades.
+Pin cf's version and verify each upgrade: a release can change the commands and
+flags this action calls.
 Version uploads and full deployments still use `WRANGLER_OUTPUT_FILE_PATH` internally for structured
 metadata. Workers Previews use the documented JSON stdout response instead.
 Human-readable terminal output is never parsed.
@@ -187,6 +188,17 @@ validation step too: `mode: dry-run` with `production-strategy: deploy` runs
 consent is required only for production; dry-run keeps `deploy-triggers: 'false'`.
 Dry-run validates the artifact but cannot prove live resource identity or that
 an image rollout will succeed.
+
+While a gradual deployment splits the Worker's traffic between versions, `cf
+deploy` in CI refuses to replace the split without `--force`: it prints that
+the active split would be replaced, exits 1 before uploading anything, and
+leaves the split unchanged
+([cf 1.0.0, `packages/cli/src/commands/deploy/shared.ts` lines 227-268](https://github.com/cloudflare/cf/blob/cf%401.0.0/packages/cli/src/commands/deploy/shared.ts#L227-L268)).
+The action never passes `--force`, so a production run with
+`production-strategy: deploy` fails without outputs until the caller finishes or
+rolls back the gradual deployment. The dry run does not check for a split. The
+`versions` strategy creates a deployment that sends 100% of traffic to the new
+version, which replaces an active split without asking.
 
 Full deployment also applies Durable Object lifecycle declarations. Callers
 must review lifecycle transitions and rollback compatibility before selecting

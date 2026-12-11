@@ -744,6 +744,21 @@ run_action() {
 	assert_file_not_contains "${FAKE_CF_LOG}" 'create'
 }
 
+@test "full deployment fails without forcing cf over an active traffic split" {
+	export INPUT_PRODUCTION_STRATEGY=deploy INPUT_DEPLOY_TRIGGERS=true FAKE_CF_FAILURE=traffic-split
+	export INPUT_SECRETS_JSON='{"TOKEN":"test"}'
+	run run_action production account token
+	[ "${status}" -ne 0 ]
+	[[ ${output} == *'A non-interactive deploy requires explicit approval.'* ]]
+	[[ ${output} == *'The active traffic split is unchanged.'* ]]
+	[ "$(grep -c ' :: deploy --prebuilt' "${FAKE_CF_LOG}")" -eq 1 ]
+	assert_file_not_contains "${FAKE_CF_LOG}" '--force'
+	assert_file_not_contains "${FAKE_CF_LOG}" 'workers '
+	[ ! -e "${FAKE_CURL_LOG}" ]
+	[ ! -s "${GITHUB_OUTPUT}" ]
+	[ -z "$(find "${RUNNER_TEMP}" -type f -print -quit)" ]
+}
+
 @test "full deployment still cleans private secrets after a Container failure" {
 	export INPUT_PRODUCTION_STRATEGY=deploy INPUT_DEPLOY_TRIGGERS=true
 	export INPUT_SECRETS_JSON='{"TOKEN":"test"}' FAKE_CF_FAILURE=containers

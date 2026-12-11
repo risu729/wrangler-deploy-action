@@ -1,0 +1,7 @@
+# ref: https://bun.com/docs/runtime/bunfig#install-minimumreleaseage
+
+[install]
+# Resolve only package versions published at least one day ago, transitive
+# dependencies included, like the shared Renovate preset's minimumReleaseAge.
+# Versions already in bun.lock still install as locked.
+minimumReleaseAge = 86400
