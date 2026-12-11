@@ -140,7 +140,7 @@ tags never restores a cache entry that another workflow run wrote.
 - Branches of merged PRs are deleted automatically. Delete branches of closed or
   abandoned PRs and other stale branches you created; leave `renovate/*`
   branches to Renovate.
-- Do not merge a PR in a repository other than this one and the five listed in
+- Do not merge a PR in a repository other than this one and the seven listed in
   [Related Repositories](#related-repositories) unless the owner says to.
 - Merging to `main` can publish a release (see [Releases](#releases)).
 
@@ -222,14 +222,16 @@ Renovate updates the pin.
   `@risu729/tsconfigs`. This repository has no TypeScript and does not use it.
 
 This repository uses renovate-config and hk-config.
-[dotfiles](https://github.com/risu729/dotfiles) and
+[dotfiles](https://github.com/risu729/dotfiles),
 [github-notification-cleanup](https://github.com/risu729/github-notification-cleanup)
-consume all three shared configurations and call this action. The shared
-configuration repositories also consume each other: renovate-config uses
-hk-config and tsconfigs, tsconfigs uses renovate-config and hk-config, and
-hk-config uses renovate-config.
+and [fuyugomori](https://github.com/risu729/fuyugomori) consume all three shared
+configurations and call this action.
+[railnet](https://github.com/risu729/railnet) consumes the shared configurations
+and does not call this action yet. The shared configuration repositories also
+consume each other: renovate-config uses hk-config and tsconfigs, tsconfigs uses
+renovate-config and hk-config, and hk-config uses renovate-config.
 
-This action is also called by other repositories of risu729 outside these six.
+This action is also called by other repositories of risu729 outside these eight.
 Before a change that callers may notice, check every caller that is not
 archived. Find them with
 `gh api -X GET search/code -f q='risu729/wrangler-deploy-action user:risu729'`,
@@ -246,12 +248,12 @@ changing a shared configuration, follow its AGENTS.md.
 When a change needs callers to adapt, update them instead of adding backward
 compatibility. Release first, then open a PR in each caller that pins the new
 release, and link those PRs from the original PR. Do not merge PRs outside these
-six repositories unless the owner says to (see
+eight repositories unless the owner says to (see
 [Change Workflow](#change-workflow)).
 
 ## Renovate Pull Requests
 
-Check open Renovate PRs in this repository and the five listed above every day.
+Check open Renovate PRs in this repository and the seven listed above every day.
 
 Merge a Renovate PR by hand only when it is a major update, or a grouped PR
 containing one, that meets all of these conditions:
