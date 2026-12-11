@@ -44,6 +44,11 @@ The provider skips the install while `package.json` and `bun.lock` are unchanged
 and `node_modules` exists. Do not add a `bun install` to a task, a script or a
 CI step.
 
+The fixture's [`bunfig.toml`](tests/fixtures/worker/bunfig.toml) makes Bun
+resolve only versions published at least one day ago, transitive dependencies
+included, when `bun add`, `bun update` or a Renovate lock update resolves a new
+version. The frozen install keeps what `bun.lock` pins.
+
 The provider is not `auto = true`, unlike the providers in the related
 repositories: `mise run` and `mise exec` would then install the fixture's
 packages before `check`, `test` and `release`, which do not use them.
