@@ -1,0 +1,52 @@
+name: mise audit
+"on":
+  pull_request: {}
+  push:
+    branches:
+      - main
+  schedule:
+    # New advisories appear without a change here.
+    - cron: "23 3 * * *"
+  workflow_dispatch: {}
+concurrency:
+  group: mise-audit-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions: {}
+defaults:
+  run:
+    shell: bash
+jobs:
+  audit:
+    name: Audit tools
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # for checkout
+      security-events: write # Publish the audit to code scanning.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          # The audit reads versions from mise.lock and needs no installed tools.
+          install: false
+          # A cache saved without tools would be restored by the jobs that install them.
+          cache: false
+      - name: Audit tool versions
+        run: |-
+          status=0
+          mise audit --no-global --format sarif > mise-audit.sarif || status=$?
+          # mise prints no SARIF when the audit itself fails; findings exit 1 with a
+          # report, which code scanning shows as alerts.
+          if [[ ! -s mise-audit.sarif ]]; then
+            exit "$((status == 0 ? 1 : status))"
+          fi
+      - name: Upload to code scanning
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: mise-audit.sarif
+          category: mise-audit
