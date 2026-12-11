@@ -72,18 +72,20 @@ the commit and creates a GitHub release. The tag points at the committed
 `action.yml` and shell scripts; there is no build step or generated bundle. The
 release job does not wait for CI, so merging a PR releases whatever its commit
 type implies. With the default `releaseRules` of
-`@semantic-release/commit-analyzer` (13.0.1, as resolved by
-`npm:semantic-release` 25.0.9; `lib/default-release-rules.js`):
+`@semantic-release/commit-analyzer` (14.0.0-beta.5, as resolved by
+`npm:semantic-release` 26.0.2 in its aube lock under `.mise/locks/`;
+`lib/default-release-rules.js`):
 
 - `feat` releases a minor version.
 - `fix` and `perf` release a patch version. A revert releases a patch only when
   its message contains `This reverts commit <sha>`, as GitHub's Revert button
-  produces; a bare `revert:` header releases nothing.
+  produces (the `revertPattern` of `conventional-changelog-angular` 9.4.0,
+  `src/parser.js`); a bare `revert:` header releases nothing.
 - A `BREAKING CHANGE:` footer, or `!` after the type such as
   `feat!: drop the prebuilt input`, releases a major version, even with a type
   such as `chore!:`. [`.releaserc.json`](.releaserc.json) sets
   `breakingHeaderPattern` for both the commit analyzer and the release notes
-  generator, and `conventional-commits-parser` (6.4.0; `dist/CommitParser.js`)
+  generator, and `conventional-commits-parser` (7.1.4; `dist/CommitParser.js`)
   adds a `BREAKING CHANGE` note when it matches, so the release notes list the
   commit under BREAKING CHANGES too.
 - Other types, such as `chore`, `ci`, `docs`, `refactor`, `build` and `test`,
