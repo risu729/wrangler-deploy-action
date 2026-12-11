@@ -652,6 +652,53 @@ run_action() {
 	done
 }
 
+@test "Durable Object code update inputs reach only the deploying cf command" {
+	export INPUT_DURABLE_OBJECTS_CODE_UPDATE_MODE=deferred INPUT_DURABLE_OBJECTS_CODE_UPDATE_MAX_DELAY=3600.5
+	run run_action production account token
+	[ "${status}" -eq 0 ]
+	assert_file_contains "${FAKE_CF_LOG}" 'workers versions create --prebuilt --mode production --worker worker'
+	assert_file_contains "${FAKE_CF_LOG}" 'workers deployments create --worker worker --strategy percentage --versions [{"version_id":"11111111-1111-4111-8111-111111111111","percentage":100}] --durable-objects-code-update-mode deferred --durable-objects-code-update-max-delay 3600.5'
+	[ "$(grep -c 'durable-objects' "${FAKE_CF_LOG}")" -eq 1 ]
+
+	: >"${FAKE_CF_LOG}"
+	: >"${GITHUB_OUTPUT}"
+	rm -f "${FAKE_DEPLOYMENT_STATE}" "${FAKE_DEPLOYMENT_STATE}.current"
+	printf '0' >"${FAKE_CLOCK}"
+	export INPUT_PRODUCTION_STRATEGY=deploy INPUT_DEPLOY_TRIGGERS=true
+	export INPUT_DURABLE_OBJECTS_CODE_UPDATE_MODE=immediate INPUT_DURABLE_OBJECTS_CODE_UPDATE_MAX_DELAY=
+	run run_action production account token
+	[ "${status}" -eq 0 ]
+	assert_file_contains "${FAKE_CF_LOG}" 'deploy --prebuilt --mode production --worker worker --durable-objects-code-update-mode immediate'
+	assert_file_not_contains "${FAKE_CF_LOG}" 'max-delay'
+	assert_file_contains "${GITHUB_OUTPUT}" 'deployment-id=22222222-2222-4222-8222-222222222222'
+}
+
+@test "production omits Durable Object code update flags by default" {
+	run run_action production account token
+	[ "${status}" -eq 0 ]
+	assert_file_not_contains "${FAKE_CF_LOG}" 'durable-objects'
+}
+
+@test "invalid Durable Object code update inputs fail before publication" {
+	for scenario in 'gradual:' ':60' 'immediate:60' 'deferred:86401' 'deferred:-1' 'deferred:1e3' 'deferred:0.0001' 'deferred:sixty'; do
+		export INPUT_DURABLE_OBJECTS_CODE_UPDATE_MODE="${scenario%%:*}"
+		export INPUT_DURABLE_OBJECTS_CODE_UPDATE_MAX_DELAY="${scenario#*:}"
+		run run_action production account token
+		[ "${status}" -ne 0 ]
+		[[ ${output} == *durable-objects-code-update* ]]
+		assert_file_not_contains "${FAKE_CF_LOG}" 'versions create'
+		[ ! -s "${GITHUB_OUTPUT}" ]
+	done
+	export INPUT_DURABLE_OBJECTS_CODE_UPDATE_MODE=deferred INPUT_DURABLE_OBJECTS_CODE_UPDATE_MAX_DELAY=86400
+	for mode in dry-run preview-or-dry-run worker-preview delete-preview; do
+		run run_action "${mode}" account token
+		[ "${status}" -ne 0 ]
+		[[ ${output} == *'durable-objects-code-update-mode is only supported in production mode.'* ]]
+		[ ! -s "${GITHUB_OUTPUT}" ]
+	done
+	assert_file_not_contains "${FAKE_CF_LOG}" 'create'
+}
+
 @test "full deployment still cleans private secrets after a Container failure" {
 	export INPUT_PRODUCTION_STRATEGY=deploy INPUT_DEPLOY_TRIGGERS=true
 	export INPUT_SECRETS_JSON='{"TOKEN":"test"}' FAKE_CF_FAILURE=containers
