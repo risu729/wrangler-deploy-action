@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 
 set -euo pipefail
+# Command substitutions, such as the one around resolve_working_directory, stop on failure too.
+shopt -s inherit_errexit
 
 script_directory="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly script_directory
@@ -22,7 +24,7 @@ cd "${resolved_working_directory}"
 
 resolve_cf "${resolved_working_directory}" "${workspace}"
 
-if ! cf_version_output="$(run_cf --version)"; then
+if ! cf_version_output="$("${cf_command[@]}" --version)"; then
 	echo "Unable to run the resolved cf executable." >&2
 	exit 1
 fi
