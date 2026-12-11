@@ -44,6 +44,12 @@ if [[ $1 == deploy ]]; then
 	[[ " $* " == *' --prebuilt '* ]] || exit 1
 	[[ " $* " == *' --dry-run '* ]] && exit 0
 	[[ ${FAKE_CF_FAILURE:-} == upload || ${FAKE_CF_FAILURE:-} == containers || ${FAKE_CF_FAILURE:-} == triggers ]] && exit 1
+	if [[ ${FAKE_CF_FAILURE:-} == traffic-split && " $* " != *' --force '* ]]; then
+		# Like cf in CI: refuse before uploading and leave the split unchanged.
+		printf '%s\n' 'Deploying will replace the active traffic split (33333333-3333-4333-8333-333333333333 (90%), 44444444-4444-4444-8444-444444444444 (10%)) and send 100% of traffic to the new version. A non-interactive deploy requires explicit approval.' \
+			'Deploy cancelled. The active traffic split is unchanged.' >&2
+		exit 1
+	fi
 	[[ ${FAKE_CF_OUTPUT:-} == missing ]] && exit 0
 	worker=worker
 	id="${version_id}"
