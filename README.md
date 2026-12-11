@@ -171,6 +171,16 @@ transfer and load the exact built images with their recorded tags. Copying only
 `.cloudflare/output/v1` or the Docker source context to another runner is
 insufficient. Verify image identity as well as the Worker artifact before deployment.
 
+By default `cf deploy` also provisions resources for bindings that need them,
+creating resources such as KV namespaces, D1 databases or R2 buckets with the
+deployment credential when a binding names none
+([cf 1.1.0, `packages/cli/src/lib/deploy-input.ts` line 117](https://github.com/cloudflare/cf/blob/cf%401.1.0/packages/cli/src/lib/deploy-input.ts#L117)).
+Set `provision: 'false'` to pass `--no-provision` instead, so a deployment never
+creates resources and every binding must name an existing one. Pass the same
+value to the preceding dry-run step. `cf workers versions create` has no such
+option and always provisions, so the `versions` strategy rejects
+`provision: 'false'`.
+
 `deploy` is accepted only in `production` and `dry-run` modes. Select it in the
 validation step too: `mode: dry-run` with `production-strategy: deploy` runs
 `cf deploy --prebuilt --dry-run` without credentials or mutations. Trigger
@@ -365,6 +375,7 @@ strategy. These inputs are restricted to production mode.
 | `secrets-json` | Empty | String-valued JSON object for production version upload. |
 | `production-strategy` | `versions` | `versions` or `deploy`; selects the production and dry-run CLI path. `deploy` requires explicit production trigger consent. |
 | `deploy-triggers` | `false` | Opt-in trigger synchronization, production only; required for full `deploy`. |
+| `provision` | `true` | `false` passes `--no-provision` to `cf deploy`; requires `production-strategy: deploy`. |
 | `durable-objects-code-update-mode` | Empty | Production only: `immediate` or `deferred`; empty keeps the API's default. |
 | `durable-objects-code-update-max-delay` | Empty | Production only, with `deferred`: seconds from 0 to 86400; empty keeps the API's default. |
 

@@ -673,6 +673,51 @@ run_action() {
 	assert_file_contains "${GITHUB_OUTPUT}" 'deployment-id=22222222-2222-4222-8222-222222222222'
 }
 
+@test "full deployment passes --no-provision only when provisioning is turned off" {
+	export INPUT_PRODUCTION_STRATEGY=deploy INPUT_DEPLOY_TRIGGERS=true
+	run run_action production account token
+	[ "${status}" -eq 0 ]
+	assert_file_not_contains "${FAKE_CF_LOG}" 'provision'
+
+	export INPUT_PROVISION=false INPUT_DEPLOY_TRIGGERS=false
+	run run_action dry-run
+	[ "${status}" -eq 0 ]
+	assert_file_contains "${FAKE_CF_LOG}" 'deploy --prebuilt --mode production --worker worker --dry-run --no-provision'
+
+	: >"${FAKE_CF_LOG}"
+	: >"${GITHUB_OUTPUT}"
+	rm -f "${FAKE_DEPLOYMENT_STATE}" "${FAKE_DEPLOYMENT_STATE}.current"
+	printf '0' >"${FAKE_CLOCK}"
+	export INPUT_DEPLOY_TRIGGERS=true
+	run run_action production account token
+	[ "${status}" -eq 0 ]
+	assert_file_contains "${FAKE_CF_LOG}" 'deploy --prebuilt --mode production --worker worker --no-provision'
+	assert_file_contains "${GITHUB_OUTPUT}" 'deployment-id=22222222-2222-4222-8222-222222222222'
+}
+
+@test "provision rejects unknown values and the versions strategy before publication" {
+	for value in no FALSE ''; do
+		export INPUT_PRODUCTION_STRATEGY=deploy INPUT_DEPLOY_TRIGGERS=true INPUT_PROVISION="${value}"
+		run run_action production account token
+		if [[ -z ${value} ]]; then
+			[ "${status}" -eq 0 ]
+			continue
+		fi
+		[ "${status}" -ne 0 ]
+		[[ ${output} == *'provision must be true or false.'* ]]
+	done
+	: >"${FAKE_CF_LOG}"
+	: >"${GITHUB_OUTPUT}"
+	export INPUT_PRODUCTION_STRATEGY=versions INPUT_DEPLOY_TRIGGERS=false INPUT_PROVISION=false
+	for mode in production dry-run preview-or-dry-run; do
+		run run_action "${mode}" account token
+		[ "${status}" -ne 0 ]
+		[[ ${output} == *'provision false requires production-strategy deploy.'* ]]
+	done
+	assert_file_not_contains "${FAKE_CF_LOG}" 'create'
+	[ ! -s "${GITHUB_OUTPUT}" ]
+}
+
 @test "production omits Durable Object code update flags by default" {
 	run run_action production account token
 	[ "${status}" -eq 0 ]
