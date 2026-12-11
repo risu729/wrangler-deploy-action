@@ -39,6 +39,14 @@ inputs:
     description: >-
       Explicitly apply configured routes, domains and other triggers after production deployment.
     default: "false"
+  durable-objects-code-update-mode:
+    description: >-
+      Production only: immediate or deferred, how active Durable Objects adopt the new code.
+      Empty keeps the API's default.
+  durable-objects-code-update-max-delay:
+    description: >-
+      Production only, with deferred: seconds (0 to 86400) an active Durable Object may keep running
+      its current code. Empty keeps the API's default.
 outputs:
   effective-mode:
     description: Operation performed, including worker-preview or delete-preview.
@@ -88,4 +96,7 @@ runs:
         INPUT_SECRETS_JSON: ${{ inputs.secrets-json }}
         INPUT_PRODUCTION_STRATEGY: ${{ inputs.production-strategy }}
         INPUT_DEPLOY_TRIGGERS: ${{ inputs.deploy-triggers }}
+        INPUT_DURABLE_OBJECTS_CODE_UPDATE_MODE: ${{ inputs.durable-objects-code-update-mode }}
+        INPUT_DURABLE_OBJECTS_CODE_UPDATE_MAX_DELAY: >-
+          ${{ inputs.durable-objects-code-update-max-delay }}
       run: '"${GITHUB_ACTION_PATH}/src/deploy.sh"'

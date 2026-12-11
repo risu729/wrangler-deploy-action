@@ -344,6 +344,23 @@ passes the file to the selected CLI command with `--secrets-file`; it does not r
 separate secret updates. Secrets omitted from the object are preserved by the
 version upload operation. This option is restricted to production mode.
 
+For a Worker with Durable Objects, choose how active objects adopt the new code:
+
+```yaml
+    durable-objects-code-update-mode: deferred
+    durable-objects-code-update-max-delay: '3600'
+```
+
+`immediate` resets active Durable Objects and applies the new code right away.
+`deferred` lets them keep running their current code until they hibernate or
+the maximum delay, from 0 to 86400 seconds, passes. Without these inputs the
+API's default strategy applies, as before. The action validates both values
+before publication and passes them as `--durable-objects-code-update-mode` and
+`--durable-objects-code-update-max-delay` to `cf workers deployments create`
+with the `versions` strategy, or to `cf deploy` with the `deploy` strategy,
+which accepts them from cf 1.1.0. The deployment readback does not check the
+strategy. These inputs are restricted to production mode.
+
 ## Inputs and outputs
 
 | Input | Default | Description |
@@ -360,6 +377,8 @@ version upload operation. This option is restricted to production mode.
 | `secrets-json` | Empty | String-valued JSON object for production version upload. |
 | `production-strategy` | `versions` | `versions` or `deploy`; selects the production and dry-run CLI path. `deploy` requires explicit production trigger consent. |
 | `deploy-triggers` | `false` | Opt-in trigger synchronization, production only; required for full `deploy`. |
+| `durable-objects-code-update-mode` | Empty | Production only: `immediate` or `deferred`; empty keeps the API's default. |
+| `durable-objects-code-update-max-delay` | Empty | Production only, with `deferred`: seconds from 0 to 86400; empty keeps the API's default. |
 
 | Output | Description |
 | --- | --- |

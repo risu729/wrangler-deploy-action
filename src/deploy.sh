@@ -18,6 +18,8 @@ readonly api_token="${INPUT_CLOUDFLARE_API_TOKEN:-}"
 readonly secrets_json="${INPUT_SECRETS_JSON:-}"
 readonly production_strategy="${INPUT_PRODUCTION_STRATEGY:-versions}"
 readonly deploy_triggers="${INPUT_DEPLOY_TRIGGERS:-false}"
+readonly code_update_mode="${INPUT_DURABLE_OBJECTS_CODE_UPDATE_MODE:-}"
+readonly code_update_max_delay="${INPUT_DURABLE_OBJECTS_CODE_UPDATE_MAX_DELAY:-}"
 readonly workspace="${GITHUB_WORKSPACE:-${PWD}}"
 readonly temporary_root="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
 
@@ -60,6 +62,29 @@ if [[ -n ${secrets_json} && ${mode} != production ]]; then
 	fail 'secrets-json is only supported in production mode.'
 fi
 command -v jq >/dev/null 2>&1 || fail 'jq is required; use a GitHub-hosted Linux runner or install it first.'
+case "${code_update_mode}" in
+'' | immediate | deferred) ;;
+*) fail 'durable-objects-code-update-mode must be immediate or deferred.' ;;
+esac
+if [[ -n ${code_update_mode} && ${mode} != production ]]; then
+	fail 'durable-objects-code-update-mode is only supported in production mode.'
+fi
+if [[ -n ${code_update_max_delay} ]]; then
+	[[ ${code_update_mode} == deferred ]] ||
+		fail 'durable-objects-code-update-max-delay requires durable-objects-code-update-mode deferred.'
+	# The API accepts 0 to 86400 seconds in steps of 0.001.
+	if ! [[ ${code_update_max_delay} =~ ^[0-9]{1,5}(\.[0-9]{1,3})?$ ]] ||
+		! jq --null-input --exit-status --arg seconds "${code_update_max_delay}" '$seconds | tonumber <= 86400' >/dev/null; then
+		fail 'durable-objects-code-update-max-delay must be a number of seconds from 0 to 86400.'
+	fi
+fi
+code_update_arguments=()
+if [[ -n ${code_update_mode} ]]; then
+	code_update_arguments+=(--durable-objects-code-update-mode "${code_update_mode}")
+	if [[ -n ${code_update_max_delay} ]]; then
+		code_update_arguments+=(--durable-objects-code-update-max-delay "${code_update_max_delay}")
+	fi
+fi
 deployment_readback_available=false
 if [[ ${mode} == production ]]; then
 	[[ ${account_id} =~ ^[a-zA-Z0-9_-]+$ && ${worker} =~ ^[a-zA-Z0-9_-]+$ ]] || fail 'Invalid account ID or Worker name.'
@@ -147,7 +172,7 @@ if [[ ${production_strategy} == deploy ]]; then
 	# cf owns Container images, application updates, and trigger synchronization.
 	# It deploys the prebuilt Worker once; do not activate another version later.
 	upload_type=deploy
-	run_cf deploy "${arguments[@]}"
+	run_cf deploy "${arguments[@]}" "${code_update_arguments[@]}"
 else
 	run_cf workers versions create "${arguments[@]}"
 fi
@@ -187,7 +212,7 @@ if [[ ${effective_mode} == production ]]; then
 	else
 		versions="$(jq --null-input --compact-output --arg id "${version_id}" '[{version_id: $id, percentage: 100}]')"
 		run_cf workers deployments create --worker "${worker}" --strategy percentage --versions "${versions}" \
-			>"${output_directory}/deployment.json"
+			"${code_update_arguments[@]}" >"${output_directory}/deployment.json"
 		if ! deployment_id="$(jq --raw-output --exit-status --arg uuid "${uuid_pattern}" \
 			'.id | select(type == "string" and test($uuid))' "${output_directory}/deployment.json")"; then
 			fail 'cf did not return a valid deployment ID.'

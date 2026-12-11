@@ -33,4 +33,14 @@ jq --slurp --exit-status '
 	map(select(.type == "deploy")) | length == 1 and
 	.[0].worker_name == "worker" and .[0].version_id == null
 ' "${temporary_directory}/deploy.jsonl"
+# The action passes its Durable Object code update inputs to these commands in production.
+WRANGLER_OUTPUT_FILE_PATH="${temporary_directory}/code-update.jsonl" \
+	./node_modules/.bin/cf deploy --prebuilt --mode production --worker worker --dry-run \
+	--durable-objects-code-update-mode deferred --durable-objects-code-update-max-delay 3600.5
+./node_modules/.bin/cf workers deployments create --worker worker --strategy percentage \
+	--versions '[{"version_id":"11111111-1111-4111-8111-111111111111","percentage":100}]' \
+	--durable-objects-code-update-mode deferred --durable-objects-code-update-max-delay 3600.5 --dry-run \
+	>"${temporary_directory}/deployment-request.json"
+jq --exit-status '.body.code_update_strategy == {mode: "deferred", max_delay: 3600.5}' \
+	"${temporary_directory}/deployment-request.json"
 grep -Fx 'effective-mode=dry-run' "${GITHUB_OUTPUT}"
