@@ -99,6 +99,10 @@ and receive a release only when Renovate updates that pin. The README examples
 use the placeholder `V3_COMMIT_SHA` on purpose instead of a real pin, so no
 Renovate custom manager updates them.
 
+The release job installs mise and its tools with `cache: false`, like the
+release jobs of the shared configuration repositories, so the job that pushes
+tags never restores a cache entry that another workflow run wrote.
+
 ## Change Workflow
 
 - Keep one scope per pull request.
