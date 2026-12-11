@@ -8,6 +8,14 @@ deployment_now_ms() {
 	date +%s%3N
 }
 
+# Succeeds while the clock is before the given deadline in milliseconds; a failing clock
+# counts as past it.
+deployment_before() {
+	local now
+	now="$(deployment_now_ms)" || return 1
+	((now < $1))
+}
+
 # Set once the current-deployment list has shown another or no deployment first, so
 # that running out of budget afterwards reports the mismatch instead of a pending read.
 current_mismatch_seen=false
@@ -53,10 +61,10 @@ deployment_readback_request() {
 		--max-time "${request_timeout}" --connect-timeout "${request_timeout}" \
 		--max-filesize 1048576 --request GET --header "@${headers}" \
 		--output "${destination}" --write-out '%{http_code}' "${endpoint}")"; then
-		(($(deployment_now_ms) < deadline)) || "${on_expired}"
+		deployment_before "${deadline}" || "${on_expired}"
 		fail "${request_failed}"
 	fi
-	(($(deployment_now_ms) < deadline)) || "${on_expired}"
+	deployment_before "${deadline}" || "${on_expired}"
 }
 
 # Wait at most one second, never past the shared deadline.
@@ -67,7 +75,7 @@ deployment_readback_wait() {
 	((remaining < 1000)) || remaining=1000
 	printf -v sleep_time '%d.%03d' "$((remaining / 1000))" "$((remaining % 1000))"
 	sleep "${sleep_time}"
-	(($(deployment_now_ms) < deployment_readback_deadline)) || readback_expired
+	deployment_before "${deployment_readback_deadline}" || readback_expired
 }
 
 # One 30-second budget covers every deployment read of this run.
@@ -136,7 +144,7 @@ find_active_deployment() {
 	# The exact-ID proof below reads the list again from a clean state.
 	current_reads=0
 	current_mismatch_seen=false
-	(($(deployment_now_ms) < deployment_readback_deadline)) || fail 'deployment_readback_pending'
+	deployment_before "${deployment_readback_deadline}" || fail 'deployment_readback_pending'
 }
 
 verify_created_deployment() {
@@ -171,7 +179,7 @@ verify_created_deployment() {
 		' "${response}" >/dev/null 2>&1; then
 			fail 'Deployment readback did not match the uploaded version at 100%.'
 		fi
-		(($(deployment_now_ms) < deadline)) || fail 'deployment_readback_pending'
+		deployment_before "${deadline}" || fail 'deployment_readback_pending'
 		# Historical exact-ID evidence alone cannot prove that it still serves traffic.
 		until current_deployment_matches "${endpoint%/*}" "${headers}"; do
 			deployment_readback_wait
@@ -179,9 +187,9 @@ verify_created_deployment() {
 		# Record how often the list lagged so callers' logs show whether the retry matters.
 		((current_reads == 1)) ||
 			printf 'Current deployment list matched after %d read(s).\n' "${current_reads}"
-		(($(deployment_now_ms) < deadline)) || fail 'deployment_readback_pending'
+		deployment_before "${deadline}" || fail 'deployment_readback_pending'
 		jq --slurp '.[0].result' "${response}" >"${output_directory}/verified.json" 2>/dev/null || fail 'deployment_readback_response_failed'
-		(($(deployment_now_ms) < deadline)) || fail 'deployment_readback_pending'
+		deployment_before "${deadline}" || fail 'deployment_readback_pending'
 		return
 	done
 	fail 'deployment_readback_pending'

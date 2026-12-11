@@ -9,7 +9,7 @@ readonly preview_name="${INPUT_PREVIEW_NAME:-}"
 [[ ${api_token} != *$'\n'* && ${api_token} != *$'\r'* ]] || fail 'Invalid API token.'
 command -v curl >/dev/null 2>&1 || fail 'curl is required for Workers Preview verification and cleanup.'
 if [[ ${mode} == worker-preview ]]; then
-	[[ $(date +%s%3N 2>/dev/null) =~ ^[0-9]+$ ]] || fail 'GNU date is required for Workers Preview verification.'
+	[[ $(date +%s%3N 2>/dev/null || true) =~ ^[0-9]+$ ]] || fail 'GNU date is required for Workers Preview verification.'
 fi
 
 umask 077
