@@ -7,7 +7,7 @@ node = "26.15.0"
 bun = "1.4.5"
 hk = "2.16.0"
 bats = "1.14.0"
-jactionlint = "v2.7.1"
+jactionlint = "v2.7.2"
 # required for jactionlint
 shellcheck = "0.12.0"
 ghalint = "1.6.0"
