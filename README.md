@@ -448,7 +448,8 @@ later in each major line). It does not create or broaden API tokens.
   artifact upload, download, or checksum path from `.cloudflare/output/v0`.
   Delete any old `.cloudflare/output/v0` folder, such as one restored from a
   cache: cf refuses to deploy when more than one Build Output folder exists.
-- Pin a v4 release commit.
+- Reference a v4 release tag and run `gh actions-lock` so that
+  `.github/workflows/actions.lock` records its commit.
 
 ## Migrating from v2
 
