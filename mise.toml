@@ -22,7 +22,10 @@ typos = "1.53.0"
 [settings]
 # `[deps]` below is still experimental in mise 2026.11.8.
 experimental = true
+# Create mise.lock for new configs as well (unset only maintains existing ones).
+# Lock Linux x64 for CI and macOS arm64 for local development only.
 lockfile = true
+lockfile_platforms = ["linux-x64", "macos-arm64"]
 
 [deps.bun]
 dir = "tests/fixtures/worker"
