@@ -1,0 +1,14 @@
+[global]
+extend-enable = ["ALL"]
+
+[MD009]
+strict = true
+
+[MD013]
+code-blocks = false
+reflow = true
+tables = false
+
+# Headings use sentence case.
+[MD063]
+enabled = false

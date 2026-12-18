@@ -1,7 +1,7 @@
 # Cloudflare Deploy Action
 
-Publish prebuilt Cloudflare Workers with `cf`, Workers Previews, version URLs, and
-Worker-scoped tokens. The repository name remains `wrangler-deploy-action`;
+Publish prebuilt Cloudflare Workers with `cf`, Workers Previews, version URLs,
+and Worker-scoped tokens. The repository name remains `wrangler-deploy-action`;
 **v2 and later run cf**. Existing v1 releases continue to run Wrangler.
 
 The caller installs and pins `cf`, builds the project, and verifies any artifact
@@ -14,10 +14,10 @@ transitive binaries are ignored.
 CI builds and dry-runs a fixture Worker with the cf version pinned in
 [`tests/fixtures/worker/package.json`](tests/fixtures/worker/package.json).
 Pin cf's version and verify each upgrade: a release can change the commands and
-flags this action calls.
-Version uploads and full deployments still use `WRANGLER_OUTPUT_FILE_PATH` internally for structured
-metadata. Workers Previews use the documented JSON stdout response instead.
-Human-readable terminal output is never parsed.
+flags this action calls. Version uploads and full deployments still use
+`WRANGLER_OUTPUT_FILE_PATH` internally for structured metadata. Workers Previews
+use the documented JSON stdout response instead. Human-readable terminal output
+is never parsed.
 
 ## Operations
 
@@ -29,13 +29,14 @@ Human-readable terminal output is never parsed.
 | `dry-run` | Validate existing Build Output without uploading, rebuilding, or changing traffic. |
 | `production` | Publish with the selected production strategy and verify the returned version at 100%. |
 
-The default `production-strategy: versions` and legacy version uploads use `cf workers versions create --prebuilt --mode <build-mode>
---worker <worker>`. Production uses `cf workers deployments create` followed by
-an exact-ID Cloudflare API readback. The opt-in `production-strategy: deploy` uses
+The default `production-strategy: versions` and legacy version uploads use
+`cf workers versions create --prebuilt --mode <build-mode> --worker <worker>`.
+Production uses `cf workers deployments create` followed by an exact-ID
+Cloudflare API readback. The opt-in `production-strategy: deploy` uses
 `cf deploy --prebuilt --mode <build-mode> --worker <worker>`, then identifies
-the active deployment through the Cloudflare API, verifies that exact
-returned version at 100%, and verifies that the Worker's observability settings
-match the Build Output.
+the active deployment through the Cloudflare API, verifies that exact returned
+version at 100%, and verifies that the Worker's observability settings match the
+Build Output.
 
 The versions strategy reads only the deployment UUID returned by the pinned
 CLI's create call, with the same explicit account, Worker and token. A typed
@@ -61,16 +62,18 @@ permissions; no additional permission is requested.
 
 The enhanced readback uses existing curl and GNU date when available, as on
 GitHub-hosted Linux runners. Availability is checked before publication. The
-`deploy` strategy requires them and fails before publication without them.
-Other production environments using the `versions` strategy retain the original caller-pinned CLI's
-one-shot exact-ID readback without retries or the additional collection proof;
-the action does not install any tool or change their runtime requirements. The
+`deploy` strategy requires them and fails before publication without them. Other
+production environments using the `versions` strategy retain the original
+caller-pinned CLI's one-shot exact-ID readback without retries or the additional
+collection proof; the action does not install any tool or change their runtime
+requirements. The
 [exact deployment](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/deployments/methods/get/)
-and [current deployment collection](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/deployments/methods/list/)
-use the existing Worker-script permission. The token stays in
-an owner-only temporary header file and all response/header files are deleted
-on success or failure. Redirects and user curl configuration are disabled;
-provider bodies and transport diagnostics are not printed.
+and
+[current deployment collection](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/deployments/methods/list/)
+use the existing Worker-script permission. The token stays in an owner-only
+temporary header file and all response/header files are deleted on success or
+failure. Redirects and user curl configuration are disabled; provider bodies and
+transport diagnostics are not printed.
 
 `cf deploy` reports the version it deployed but no deployment UUID. The `deploy`
 strategy therefore reads the current deployment collection until its first entry
@@ -79,9 +82,9 @@ budget as above: another or no deployment listed first is read again at most
 once a second, and malformed collections, HTTP errors and late responses fail
 immediately. Before the UUID is known, a first entry serving another version or
 percentage cannot be told apart from an older deployment, so it is also read
-again until the deadline instead of failing at once. It takes that entry's UUID, prints how many reads it needed when
-more than one, and then applies the exact-ID and collection proof above within
-the remaining budget.
+again until the deadline instead of failing at once. It takes that entry's UUID,
+prints how many reads it needed when more than one, and then applies the
+exact-ID and collection proof above within the remaining budget.
 
 `cf deploy` writes the non-versioned script settings (`observability`,
 `logpush`, `tail_consumers` and tags) for an existing Worker in a separate
@@ -133,10 +136,10 @@ already been deployed. No automatic rollback is attempted.
 ### Custom Domain checks
 
 Opt-in production trigger synchronization reads the selected prebuilt Worker's
-Custom Domain declarations before uploading. An explicit artifact account ID must
-match the supplied account ID. For nonempty domain declarations,
-it requests the legacy script-scoped changeset using the deployment credential,
-and refuses HTTP/schema failures, conflicting DNS, removals, changed existing
+Custom Domain declarations before uploading. An explicit artifact account ID
+must match the supplied account ID. For nonempty domain declarations, it
+requests the legacy script-scoped changeset using the deployment credential, and
+refuses HTTP/schema failures, conflicting DNS, removals, changed existing
 domains, and incomplete hostname results. The versions strategy checks again
 immediately before trigger synchronization. After synchronization it requires
 all declared hostnames to be unchanged existing attachments to the same Worker.
@@ -144,17 +147,18 @@ No extra domain-list permission or second credential is introduced. Undeclared
 or empty domain lists preserve cf's existing behavior and skip these checks.
 
 The contract was checked against cf beta.28 and four live no-change responses:
-unchanged domains appear in `updated` with `modified: false`; an empty result does
-not prove a nonempty declaration. Tests use synthetic copies of that response
-shape. The action fails before publication when the actual credential cannot
-read the changeset. Domain removal or changing an existing attachment requires
-separately reviewed maintenance; it cannot pass this routine guard.
+unchanged domains appear in `updated` with `modified: false`; an empty result
+does not prove a nonempty declaration. Tests use synthetic copies of that
+response shape. The action fails before publication when the actual credential
+cannot read the changeset. Domain removal or changing an existing attachment
+requires separately reviewed maintenance; it cannot pass this routine guard.
 
 These checks are not an atomic ownership lock. cf beta.28 still sends overwrite
-flags in its noninteractive final write, so an external concurrent change between
-the check and write can race it. Serialize production deployments and keep one
-writer. A postcheck failure can occur after publication and does not roll back.
-The checks cover Custom Domains; cf remains responsible for other trigger types.
+flags in its noninteractive final write, so an external concurrent change
+between the check and write can race it. Serialize production deployments and
+keep one writer. A postcheck failure can occur after publication and does not
+roll back. The checks cover Custom Domains; cf remains responsible for other
+trigger types.
 
 ### Full production deployment for Container applications
 
@@ -164,13 +168,14 @@ operation. This uses the pinned CLI's existing image publication, namespace
 identity checks, configuration diff, and rollout implementation. The action
 never builds a Worker or installs a tool. The caller must prepare Container
 images with its build and retain the pinned Docker tooling, local images or
-registry references that the prebuilt output requires. With cf beta.12, `cf
-build` builds Dockerfile images and records local Docker tags in Container Build
-Output. `cf deploy --prebuilt` pushes those already-built tags and applies their
-remote image digests. Keep the same Docker daemon from build through deploy, or
-transfer and load the exact built images with their recorded tags. Copying only
-`.cloudflare/output/v1` or the Docker source context to another runner is
-insufficient. Verify image identity as well as the Worker artifact before deployment.
+registry references that the prebuilt output requires. With cf beta.12,
+`cf build` builds Dockerfile images and records local Docker tags in Container
+Build Output. `cf deploy --prebuilt` pushes those already-built tags and applies
+their remote image digests. Keep the same Docker daemon from build through
+deploy, or transfer and load the exact built images with their recorded tags.
+Copying only `.cloudflare/output/v1` or the Docker source context to another
+runner is insufficient. Verify image identity as well as the Worker artifact
+before deployment.
 
 By default `cf deploy` also provisions resources for bindings that need them,
 creating resources such as KV namespaces, D1 databases or R2 buckets with the
@@ -185,9 +190,9 @@ option and always provisions, so the `versions` strategy rejects
 `deploy` is accepted only in `production` and `dry-run` modes. Select it in the
 validation step too: `mode: dry-run` with `production-strategy: deploy` runs
 `cf deploy --prebuilt --dry-run` without credentials or mutations. Trigger
-consent is required only for production; dry-run keeps `deploy-triggers: 'false'`.
-Dry-run validates the artifact but cannot prove live resource identity or that
-an image rollout will succeed.
+consent is required only for production; dry-run keeps
+`deploy-triggers: 'false'`. Dry-run validates the artifact but cannot prove live
+resource identity or that an image rollout will succeed.
 
 While a gradual deployment splits the Worker's traffic between versions, `cf
 deploy` in CI refuses to replace the split without `--force`: it prints that
@@ -219,8 +224,10 @@ Durable Object namespace, image digest, instance type, and rollout state. Retain
 previous immutable image references if rollback must restore identical image
 bytes; rebuilding old source alone does not guarantee the previous image.
 
-See [cf Container deployment behavior](https://developers.cloudflare.com/cf/projects/cloudflare-config/)
-and [Container rollouts](https://developers.cloudflare.com/containers/configuration/rollouts/).
+See
+[cf Container deployment behavior](https://developers.cloudflare.com/cf/projects/cloudflare-config/)
+and
+[Container rollouts](https://developers.cloudflare.com/containers/configuration/rollouts/).
 
 ## Usage
 
@@ -228,9 +235,10 @@ Migrate the project to `cloudflare.config.ts` first. Install dependencies from
 the lockfile, then build with `cf build`. A Vite build records `production` by
 default; a different build mode must be passed through `build-mode`.
 
-Replace `V3_COMMIT_SHA` below with the full commit SHA of the selected v3 release.
-Keep workflow triggers, permissions, concurrency, environments, and required
-checks in the calling workflow. Only deploy production after those checks pass.
+Replace `V3_COMMIT_SHA` below with the full commit SHA of the selected v3
+release. Keep workflow triggers, permissions, concurrency, environments, and
+required checks in the calling workflow. Only deploy production after those
+checks pass.
 
 ### Workers Previews for pull requests
 
@@ -249,15 +257,15 @@ Preview, as in Cloudflare's documented `cf previews deploy` flow:
     cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 ```
 
-The action calls `cf previews deploy --preview-name <preview-name> --mode
-<build-mode> --worker <worker>`; cf beta.32 and later require the flag. It builds
-with Preview context so a function-form `cloudflare.config.ts` sees
-`isPreview: true`. Build logs go to stderr; the JSON result on stdout is
-verified, then read back from the Previews API. Because that API can briefly
-report a new Preview as missing or its previous deployment as latest, the
-readback retries for up to 30 seconds. The build writes to the same
-`.cloudflare/output/v1` folder, and
-production modes reject Preview output, so archive production artifacts first.
+The action calls
+`cf previews deploy --preview-name <preview-name> --mode <build-mode> --worker <worker>`;
+cf beta.32 and later require the flag. It builds with Preview context so a
+function-form `cloudflare.config.ts` sees `isPreview: true`. Build logs go to
+stderr; the JSON result on stdout is verified, then read back from the Previews
+API. Because that API can briefly report a new Preview as missing or its
+previous deployment as latest, the readback retries for up to 30 seconds. The
+build writes to the same `.cloudflare/output/v1` folder, and production modes
+reject Preview output, so archive production artifacts first.
 
 Unlike production, Previews are not deployed from prebuilt output. cf documents
 no standalone Preview build: `cf build` has no Preview flag, and Preview context
@@ -350,9 +358,9 @@ Optional Worker secrets are uploaded with the new production version:
 
 Use `toJSON` on each value. The action validates a JSON object of strings,
 creates a private temporary file, and removes it on success or failure. It
-passes the file to the selected CLI command with `--secrets-file`; it does not run
-separate secret updates. Secrets omitted from the object are preserved by the
-version upload operation. This option is restricted to production mode.
+passes the file to the selected CLI command with `--secrets-file`; it does not
+run separate secret updates. Secrets omitted from the object are preserved by
+the version upload operation. This option is restricted to production mode.
 
 For a Worker with Durable Objects, choose how active objects adopt the new code:
 
@@ -409,24 +417,27 @@ only after the requested operation completes successfully.
 
 Use `Individual Workers Editor` restricted to the existing target Worker for
 version uploads and deployments. Always supply the account ID as well. The
-default deployment preserves an existing Custom Domain without updating it.
-An explicit trigger update needs suitable permissions for its declared resources.
-The legacy script-scoped Custom Domain endpoint and the public account-wide domain
-API have different authorization paths; verify the actual deployment credential
-rather than adding account-wide script permissions by assumption. Queue, database, or
-other resource provisioning can need additional product permissions.
+default deployment preserves an existing Custom Domain without updating it. An
+explicit trigger update needs suitable permissions for its declared resources.
+The legacy script-scoped Custom Domain endpoint and the public account-wide
+domain API have different authorization paths; verify the actual deployment
+credential rather than adding account-wide script permissions by assumption.
+Queue, database, or other resource provisioning can need additional product
+permissions.
 
 `production-strategy: deploy` needs permissions for every configured resource
-that cf applies, even though the action still targets one Worker. Container image/application management with the default scheduling policy needs `Workers Containers Write`. Configured
-queues need `Queues Write`; D1 provisioning or migrations
-need `D1 Write` when performed by the caller. Routes and Custom Domains require
-their applicable zone/account permissions. Omitting routes and Custom Domains
-avoids those requests. Grant only the products actually used by the project;
-this strategy cannot preserve the default versions-only permission boundary.
+that cf applies, even though the action still targets one Worker. Container
+image/application management with the default scheduling policy needs
+`Workers Containers Write`. Configured queues need `Queues Write`; D1
+provisioning or migrations need `D1 Write` when performed by the caller. Routes
+and Custom Domains require their applicable zone/account permissions. Omitting
+routes and Custom Domains avoids those requests. Grant only the products
+actually used by the project; this strategy cannot preserve the default
+versions-only permission boundary.
 
-The action supports Linux runners with Bash, jq, curl, and a Node.js version supported
-by the caller's pinned cf (currently Node.js 22.23, 24.22, or 26.12 or later in each major line). It does not create
-or broaden API tokens.
+The action supports Linux runners with Bash, jq, curl, and a Node.js version
+supported by the caller's pinned cf (currently Node.js 22.23, 24.22, or 26.12 or
+later in each major line). It does not create or broaden API tokens.
 
 ## Migrating from v3
 
@@ -455,9 +466,11 @@ or broaden API tokens.
   or Custom Domains by default.
 - Pin a v3 release commit. Existing v1 tags and commit references are unchanged.
 
-See the [v1 documentation](https://github.com/risu729/wrangler-deploy-action/blob/v1.2.0/README.md)
-for Wrangler callers and the [cf migration guide](https://developers.cloudflare.com/cf/wrangler/migrate/)
-for project conversion.
+See the
+[v1 documentation](https://github.com/risu729/wrangler-deploy-action/blob/v1.2.0/README.md)
+for Wrangler callers and the
+[cf migration guide](https://developers.cloudflare.com/cf/wrangler/migrate/) for
+project conversion.
 
 ## Development and releases
 
@@ -470,22 +483,23 @@ mise run test-integration
 
 CI also invokes the composite action with a fake CLI. `test-integration` runs
 the same real cf checks locally and in CI: it builds the fixture, validates the
-prebuilt output through both production strategies without credentials or mutations,
-and checks that mismatched build modes and Preview output are rejected by both.
-Authenticated full deployment and Container rollout readback require caller testing.
-The fixture uses a frozen Bun dependency provider. Integration builds reuse
-unchanged dependencies and reinstall them when its manifest or lockfile changes,
-or when its `node_modules` directory is missing.
+prebuilt output through both production strategies without credentials or
+mutations, and checks that mismatched build modes and Preview output are
+rejected by both. Authenticated full deployment and Container rollout readback
+require caller testing. The fixture uses a frozen Bun dependency provider.
+Integration builds reuse unchanged dependencies and reinstall them when its
+manifest or lockfile changes, or when its `node_modules` directory is missing.
 Use `MISE_ENABLE_TOOLS=node,bun mise deps install bun --force` to repair an
 existing installation explicitly. The integration dependency task uses the same
 tool filter because the deps CLI otherwise installs every configured tool,
-including tools omitted by CI's `--skip-tools` integration commands.
-Node.js and Bun versions are pinned in mise. Real scoped-token preview and
-production validation is performed in dotfiles.
+including tools omitted by CI's `--skip-tools` integration commands. Node.js and
+Bun versions are pinned in mise. Real scoped-token preview and production
+validation is performed in dotfiles.
 
-Semantic Release runs on main through `mise run release`. Conventional Commit breaking-change markers
-create major releases. Releases tag the committed composite action and shell
-scripts directly; there is no generated action bundle.
+Semantic Release runs on main through `mise run release`. Conventional Commit
+breaking-change markers create major releases. Releases tag the committed
+composite action and shell scripts directly; there is no generated action
+bundle.
 
 ## License
 

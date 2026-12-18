@@ -28,8 +28,8 @@ source text, and data whose exact wording is required for correctness.
 
 Run `mise run check --lint` and `mise run test` after changes. CI also runs the
 composite action itself with the fakes in [`tests/fake-bin/`](tests/fake-bin),
-and runs `integration:build`, `integration:dry-run` and `integration:verify` from
-[`mise-tasks/integration/`](mise-tasks/integration) against
+and runs `integration:build`, `integration:dry-run` and `integration:verify`
+from [`mise-tasks/integration/`](mise-tasks/integration) against
 [`tests/fixtures/worker`](tests/fixtures/worker), which pins the tested `cf`
 version in its `package.json`.
 
@@ -98,11 +98,15 @@ type implies. With the default `releaseRules` of
   dependency updates alone do not release.
 
 Put the `!` or the `BREAKING CHANGE:` footer in a commit message or in the
-squash commit message when merging; the PR description is not part of the
-squash commit. Tags look like `v3.0.3`; there are no moving major tags. Callers
-pin the full commit SHA with the tag as a comment, for example
-`uses: risu729/wrangler-deploy-action@a371aa836e01c95d3928ba1a62b052229c7184c2 # v3.0.3`,
-and receive a release only when Renovate updates that pin. The README examples
+squash commit message when merging; the PR description is not part of the squash
+commit. Tags look like `v3.0.3`; there are no moving major tags. Callers pin the
+full commit SHA with the tag as a comment, for example:
+
+```yaml
+uses: risu729/wrangler-deploy-action@a371aa836e01c95d3928ba1a62b052229c7184c2 # v3.0.3
+```
+
+They receive a release only when Renovate updates that pin. The README examples
 use the placeholder `V3_COMMIT_SHA` on purpose instead of a real pin, so no
 Renovate custom manager updates them.
 
