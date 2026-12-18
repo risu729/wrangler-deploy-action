@@ -23,13 +23,13 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Install mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
       - name: Lint
         run: mise run check --lint
         env:
@@ -42,13 +42,13 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Install mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
       - name: Test
         run: mise run test
       - name: Use fake mise and cf
@@ -115,13 +115,13 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Install mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           install_args: node bun
       - name: Build real fixture with pinned cf
         run: mise run --skip-tools integration:build
@@ -166,4 +166,4 @@ jobs:
       actions: read # for actions-timeline
     steps:
       - name: actions-timeline
-        uses: Kesin11/actions-timeline@d547cc51bd6e8016ac50219eeb29a9eb385a2546 # v4.0.0
+        uses: Kesin11/actions-timeline@v4.0.0

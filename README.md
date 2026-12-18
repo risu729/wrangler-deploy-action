@@ -235,10 +235,11 @@ Migrate the project to `cloudflare.config.ts` first. Install dependencies from
 the lockfile, then build with `cf build`. A Vite build records `production` by
 default; a different build mode must be passed through `build-mode`.
 
-Replace `V3_COMMIT_SHA` below with the full commit SHA of the selected v3
-release. Keep workflow triggers, permissions, concurrency, environments, and
-required checks in the calling workflow. Only deploy production after those
-checks pass.
+Replace `vX.Y.Z` below with the tag of the selected release, such as `v4.2.0`,
+and run `gh actions-lock` so that `.github/workflows/actions.lock` records its
+commit.
+Keep workflow triggers, permissions, concurrency, environments, and required
+checks in the calling workflow. Only deploy production after those checks pass.
 
 ### Workers Previews for pull requests
 
@@ -247,7 +248,7 @@ Preview, as in Cloudflare's documented `cf previews deploy` flow:
 
 ```yaml
 - name: Deploy Preview
-  uses: risu729/wrangler-deploy-action@V3_COMMIT_SHA
+  uses: risu729/wrangler-deploy-action@vX.Y.Z
   with:
     mode: worker-preview
     working-directory: worker
@@ -304,7 +305,7 @@ See [Workers Previews](https://developers.cloudflare.com/workers/previews/) and
   run: bun run cf build
 - name: Preview Worker
   id: preview
-  uses: risu729/wrangler-deploy-action@V3_COMMIT_SHA
+  uses: risu729/wrangler-deploy-action@vX.Y.Z
   with:
     mode: preview-or-dry-run
     working-directory: worker
@@ -326,7 +327,7 @@ this step. The Build Output must be at `.cloudflare/output/v1`.
 ```yaml
 - name: Deploy validated Worker
   id: production
-  uses: risu729/wrangler-deploy-action@V3_COMMIT_SHA
+  uses: risu729/wrangler-deploy-action@vX.Y.Z
   with:
     mode: production
     working-directory: worker
@@ -447,7 +448,8 @@ later in each major line). It does not create or broaden API tokens.
   artifact upload, download, or checksum path from `.cloudflare/output/v0`.
   Delete any old `.cloudflare/output/v0` folder, such as one restored from a
   cache: cf refuses to deploy when more than one Build Output folder exists.
-- Pin a v4 release commit.
+- Reference a v4 release tag and run `gh actions-lock` so that
+  `.github/workflows/actions.lock` records its commit.
 
 ## Migrating from v2
 

@@ -98,17 +98,16 @@ type implies. With the default `releaseRules` of
   dependency updates alone do not release.
 
 Put the `!` or the `BREAKING CHANGE:` footer in a commit message or in the
-squash commit message when merging; the PR description is not part of the squash
-commit. Tags look like `v3.0.3`; there are no moving major tags. Callers pin the
-full commit SHA with the tag as a comment, for example:
-
-```yaml
-uses: risu729/wrangler-deploy-action@a371aa836e01c95d3928ba1a62b052229c7184c2 # v3.0.3
-```
-
-They receive a release only when Renovate updates that pin. The README examples
-use the placeholder `V3_COMMIT_SHA` on purpose instead of a real pin, so no
-Renovate custom manager updates them.
+squash commit message when merging; the PR description is not part of the
+squash commit. Tags look like `v3.0.3`; there are no moving major tags. Callers
+reference the exact tag, for example
+`uses: risu729/wrangler-deploy-action@v4.2.0`, and their
+`.github/workflows/actions.lock` records its commit (hk-config ADR 0005). They
+receive a release only when Renovate updates that tag. The README examples use
+the placeholder `vX.Y.Z` on purpose instead of a real tag, so no Renovate
+custom manager updates them. The steps of `action.yml` reference actions by
+exact tag too, never by commit SHA: every caller is a repository of risu's
+whose lockfile records them.
 
 The release job installs mise and its tools with `cache: false`, like the
 release jobs of the shared configuration repositories, so the job that pushes
