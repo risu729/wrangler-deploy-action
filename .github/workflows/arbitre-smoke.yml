@@ -1,6 +1,6 @@
-name: Jactionlint Smoke
+name: Arbitre Smoke
 "on":
-  # This workflow lets jactionlint analyze the composite action via `uses: $/`.
+  # This workflow lets arbitre check a call of the composite action via `uses: $/`.
   # It is intentionally triggered by an unlikely repository_dispatch type instead of normal CI
   # events.
   repository_dispatch:
@@ -15,13 +15,13 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     concurrency:
-      group: jactionlint-smoke-${{ github.workflow }}-${{ github.ref }}
+      group: arbitre-smoke-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
     permissions:
       contents: read # for checkout
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Use local action

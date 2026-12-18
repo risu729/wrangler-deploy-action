@@ -81,7 +81,7 @@ runs:
   using: composite
   steps:
     - name: Check cf
-      if: inputs.mode != 'delete-preview'
+      if: ${{ inputs.mode != 'delete-preview' }}
       shell: bash
       env:
         INPUT_WORKING_DIRECTORY: ${{ inputs.working-directory }}
