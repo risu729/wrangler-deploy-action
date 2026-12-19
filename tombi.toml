@@ -2,4 +2,4 @@
 # ref: https://tombi-toml.github.io/tombi/docs/configuration/
 
 # Shared by risu729 projects; keep this at the hk-config release that hk.pkl amends.
-extends = ["https://raw.githubusercontent.com/risu729/hk-config/v8.0.0/tombi.toml"]
+extends = ["https://raw.githubusercontent.com/risu729/hk-config/v9.0.0/tombi.toml"]
