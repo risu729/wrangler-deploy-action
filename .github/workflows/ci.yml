@@ -141,24 +141,12 @@ jobs:
         run: |-
           test "${EFFECTIVE_MODE}" = dry-run
           mise run --skip-tools integration:verify
-  ci-check:
-    name: CI Check
+  actions-timeline:
+    name: Generate Actions Timeline
     needs:
       - lint
       - test
       - cf-integration
-    if: >-
-      ${{ !cancelled() && (contains(needs.*.result, 'failure')
-      || contains(needs.*.result, 'cancelled')) }}
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    permissions: {}
-    steps:
-      - run: exit 1
-  actions-timeline:
-    name: Generate Actions Timeline
-    needs:
-      - ci-check
     if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
