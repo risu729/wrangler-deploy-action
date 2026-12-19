@@ -69,3 +69,10 @@ run = [
   { task = "integration:dry-run" },
   { task = "integration:verify" },
 ]
+
+[hooks]
+postinstall = """
+{% if env.CI is undefined %}
+  hk install --mise
+{% endif %}
+"""
