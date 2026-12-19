@@ -132,10 +132,11 @@ tags never restores a cache entry that another workflow run wrote.
   review by a reviewer that did not write the change (for an agent-authored PR,
   a separate review agent) before merging. Address each finding and summarize
   the review in the PR description.
-- Before merging, wait until every CI job has finished. The required `CI Check`
-  job runs only to fail when another job failed or was cancelled, so it shows as
-  skipped when everything passed. CodeQL is also required. Never skip, disable
-  or weaken a test or check to get CI green.
+- Before merging, wait for all CI jobs. Check the required jobs on the final
+  PR head and the separate CodeQL rule. Investigate unexpected skips. Never
+  skip, disable or weaken a test or check to get CI green.
+- When adding, removing or renaming validation jobs, update the required
+  contexts in [infra](https://github.com/risu729/infra) in the same rollout.
 - The [`mise audit`](.github/workflows/mise-audit.yml) workflow reports known
   vulnerabilities of the tool versions in `mise.toml` as code scanning alerts,
   on pull requests, on `main` and daily. A finding does not fail the job; the
