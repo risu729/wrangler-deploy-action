@@ -1,5 +1,5 @@
 name: Release
-"on":
+'on':
   push:
     branches:
       - main
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
-      contents: write # semantic-release creates tags and GitHub releases
+      contents: write  # semantic-release creates tags and GitHub releases
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -27,7 +27,7 @@ jobs:
         uses: jdx/mise-action@v5.6.2
         with:
           version: 2026.12.12
-          cache: false # Release tools must not restore a potentially poisoned cache.
+          cache: false  # Release tools must not restore a potentially poisoned cache.
       - name: Release
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
-      actions: read # actions-timeline reads workflow run metadata
+      actions: read  # actions-timeline reads workflow run metadata
     steps:
       - name: actions-timeline
         uses: Kesin11/actions-timeline@v4.0.0
