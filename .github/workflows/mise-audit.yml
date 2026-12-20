@@ -32,16 +32,18 @@ jobs:
         uses: jdx/mise-action@v5.6.2
         with:
           version: 2026.12.12
-          # The audit reads versions from mise.lock and needs no installed tools.
+          # The audit reads versions from mise.lock and needs no installed
+          # tools.
           install: false
-          # A cache saved without tools would be restored by the jobs that install them.
+          # A cache saved without tools would be restored by the jobs that
+          # install them.
           cache: false
       - name: Audit tool versions
         run: |-
           status=0
           mise audit --no-global --format sarif > mise-audit.sarif || status=$?
-          # mise prints no SARIF when the audit itself fails; findings exit 1 with a
-          # report, which code scanning shows as alerts.
+          # mise prints no SARIF when the audit itself fails; findings exit 1
+          # with a report, which code scanning shows as alerts.
           if [[ ! -s mise-audit.sarif ]]; then
             exit "$((status == 0 ? 1 : status))"
           fi
