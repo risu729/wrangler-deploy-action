@@ -1,7 +1,9 @@
 name: Arbitre Smoke
 'on':
-  # This workflow lets arbitre check a call of the composite action via `uses: $/`.
-  # It is intentionally triggered by an unlikely repository_dispatch type instead of normal CI
+  # This workflow lets arbitre check a call of the composite action via `uses:
+  # $/`.
+  # It is intentionally triggered by an unlikely repository_dispatch type
+  # instead of normal CI
   # events.
   repository_dispatch:
     types:
@@ -9,8 +11,8 @@ name: Arbitre Smoke
 permissions: {}
 jobs:
   validate-local-action:
-    # Keep a concrete local-action invocation in the repo so workflow linters can validate
-    # action.yml.
+    # Keep a concrete local-action invocation in the repo so workflow linters
+    # can validate action.yml.
     name: Validate Local Action
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -25,8 +27,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Use local action
-        # Dummy values are sufficient because this workflow is not expected to run in normal
-        # operation.
+        # Dummy values are sufficient because this workflow is not expected to
+        # run in normal operation.
         uses: $/
         with:
           mode: dry-run

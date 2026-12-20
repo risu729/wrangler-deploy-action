@@ -27,7 +27,8 @@ jobs:
         uses: jdx/mise-action@v5.6.2
         with:
           version: 2026.12.12
-          cache: false  # Release tools must not restore a potentially poisoned cache.
+          # Release tools must not restore a potentially poisoned cache.
+          cache: false
       - name: Release
         env:
           GITHUB_TOKEN: ${{ github.token }}

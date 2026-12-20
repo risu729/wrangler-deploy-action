@@ -1,6 +1,7 @@
 name: Cloudflare Deploy
 description: >-
-  Publish prebuilt Cloudflare Workers with cf, Workers Previews, version URLs, and scoped tokens.
+  Publish prebuilt Cloudflare Workers with cf, Workers Previews, version URLs,
+  and scoped tokens.
 author: risu729
 branding:
   icon: upload-cloud
@@ -8,7 +9,8 @@ branding:
 inputs:
   mode:
     description: >-
-      Operation: worker-preview, delete-preview, preview-or-dry-run, dry-run, or production.
+      Operation: worker-preview, delete-preview, preview-or-dry-run, dry-run, or
+      production.
     required: true
   working-directory:
     description: Project directory relative to GITHUB_WORKSPACE.
@@ -21,7 +23,8 @@ inputs:
     default: production
   preview-name:
     description: >-
-      Exact Preview name required for worker-preview and delete-preview (for example pr-123).
+      Exact Preview name required for worker-preview and delete-preview (for
+      example pr-123).
   preview-alias:
     description: Stable version preview alias required by preview-or-dry-run.
   cloudflare-account-id:
@@ -29,32 +32,40 @@ inputs:
   cloudflare-api-token:
     description: Cloudflare API token required for authenticated operations.
   secrets-json:
-    description: Optional JSON object of string secrets uploaded with the production version.
+    description: >-
+      Optional JSON object of string secrets uploaded with the production
+      version.
   production-strategy:
     description: >-
-      versions (default) or deploy; deploy applies Container applications and triggers together.
+      versions (default) or deploy; deploy applies Container applications and
+      triggers together.
       Also selects the dry-run validation path.
     default: versions
   deploy-triggers:
     description: >-
-      Explicitly apply configured routes, domains and other triggers after production deployment.
+      Explicitly apply configured routes, domains and other triggers after
+      production deployment.
     default: 'false'
   provision:
     description: >-
-      production-strategy deploy only: false passes --no-provision, so cf does not create resources
+      production-strategy deploy only: false passes --no-provision, so cf does
+      not create resources
       for bindings that need them.
     default: 'true'
   durable-objects-code-update-mode:
     description: >-
-      Production only: immediate or deferred, how active Durable Objects adopt the new code.
+      Production only: immediate or deferred, how active Durable Objects adopt
+      the new code.
       Empty keeps the API's default.
   durable-objects-code-update-max-delay:
     description: >-
-      Production only, with deferred: seconds (0 to 86400) an active Durable Object may keep running
+      Production only, with deferred: seconds (0 to 86400) an active Durable
+      Object may keep running
       its current code. Empty keeps the API's default.
 outputs:
   effective-mode:
-    description: Operation performed, including worker-preview or delete-preview.
+    description: >-
+      Operation performed, including worker-preview or delete-preview.
     value: ${{ steps.deploy.outputs.effective-mode }}
   version-id:
     description: Uploaded Worker version UUID (empty for dry runs).
@@ -102,7 +113,8 @@ runs:
         INPUT_PRODUCTION_STRATEGY: ${{ inputs.production-strategy }}
         INPUT_DEPLOY_TRIGGERS: ${{ inputs.deploy-triggers }}
         INPUT_PROVISION: ${{ inputs.provision }}
-        INPUT_DURABLE_OBJECTS_CODE_UPDATE_MODE: ${{ inputs.durable-objects-code-update-mode }}
+        INPUT_DURABLE_OBJECTS_CODE_UPDATE_MODE: >-
+          ${{ inputs.durable-objects-code-update-mode }}
         INPUT_DURABLE_OBJECTS_CODE_UPDATE_MAX_DELAY: >-
           ${{ inputs.durable-objects-code-update-max-delay }}
       run: '"${GITHUB_ACTION_PATH}/src/deploy.sh"'
