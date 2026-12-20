@@ -137,11 +137,12 @@ tags never restores a cache entry that another workflow run wrote.
   skip, disable or weaken a test or check to get CI green.
 - When adding, removing or renaming validation jobs, update the required
   contexts in [infra](https://github.com/risu729/infra) in the same rollout.
-- The [`mise audit`](.github/workflows/mise-audit.yml) workflow reports known
-  vulnerabilities of the tool versions in `mise.toml` as code scanning alerts,
-  on pull requests, on `main` and daily. A finding does not fail the job; the
-  job fails only when the audit cannot run. `mise upgrade --vulnerable` updates
-  the affected tools.
+- The optional `Audit mise tools` job runs on PRs that change mise TOML
+  files, `mise.lock` or the audit workflow, on every push to `main`, daily
+  and on manual dispatch. It checks supported project tools against
+  OSV. Review warnings and code scanning alerts when adding or updating
+  tools. Findings do not block merging. An incomplete audit fails the job.
+  Use `mise upgrade --vulnerable` to update affected tools.
 - Do not write an ADR, code or a PR for a design still under discussion with the
   owner. Propose it to the owner first and start only after explicit approval.
 - Branches of merged PRs are deleted automatically. Delete branches of closed or

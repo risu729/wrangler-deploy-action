@@ -1,28 +1,29 @@
 name: mise audit
 'on':
-  pull_request: {}
+  pull_request:
+    paths:
+      - '**/mise*.toml'
+      - '**/mise.lock'
+      - .github/workflows/mise-audit.yml
   push:
     branches:
       - main
   schedule:
-    # New advisories appear without a change here.
+    # New advisories can affect unchanged pins.
     - cron: '23 3 * * *'
   workflow_dispatch: {}
 concurrency:
   group: mise-audit-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions: {}
-defaults:
-  run:
-    shell: bash
 jobs:
   audit:
-    name: Audit tools
+    name: Audit mise tools
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
-      contents: read  # for checkout
-      security-events: write  # Publish the audit to code scanning.
+      contents: read
+      security-events: write  # Upload SARIF to code scanning.
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -32,23 +33,12 @@ jobs:
         uses: jdx/mise-action@v5.6.2
         with:
           version: 2026.12.12
-          # The audit reads versions from mise.lock and needs no installed
-          # tools.
           install: false
-          # A cache saved without tools would be restored by the jobs that
-          # install them.
           cache: false
       - name: Audit tool versions
-        run: |-
-          status=0
-          mise audit --no-global --format sarif > mise-audit.sarif || status=$?
-          # mise prints no SARIF when the audit itself fails; findings exit 1
-          # with a report, which code scanning shows as alerts.
-          if [[ ! -s mise-audit.sarif ]]; then
-            exit "$((status == 0 ? 1 : status))"
-          fi
+        uses: risu729/hk-config/.github/actions/mise-audit@v11.1.0
       - name: Upload to code scanning
         uses: github/codeql-action/upload-sarif@v4.39.7
         with:
-          sarif_file: mise-audit.sarif
+          sarif_file: ${{ runner.temp }}/mise-audit.sarif
           category: mise-audit
