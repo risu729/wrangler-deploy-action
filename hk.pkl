@@ -1,6 +1,6 @@
-amends "https://raw.githubusercontent.com/risu729/hk-config/v9.1.0/presets.pkl"
+amends "https://raw.githubusercontent.com/risu729/hk-config/v9.3.0/presets.pkl"
 
-import "https://raw.githubusercontent.com/risu729/hk-config/v9.1.0/helpers.pkl"
+import "https://raw.githubusercontent.com/risu729/hk-config/v9.3.0/helpers.pkl"
 
 local picked =
   helpers.withNativeOxfmt(
@@ -22,9 +22,6 @@ local picked =
     }),
   )
 
-// Native dependency sidecars belong to mise; formatters must not rewrite their digests.
 steps = (picked) {
-  ["oxfmt"] = (picked["oxfmt"]) {
-    exclude = picked["oxfmt"].exclude + List(".mise/locks/**/package.json")
-  }
+  ["rumdl"] = helpers.markdown(helpers.technicalMarkdown, List())
 }

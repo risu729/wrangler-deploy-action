@@ -156,7 +156,7 @@ tags never restores a cache entry that another workflow run wrote.
 Do not set a configuration option to the value its tool already uses. Leave it
 unset unless the repository needs a different value. This applies to every tool
 configuration here, including `.github/renovate.json`, `.releaserc.json`,
-`.ryl.toml`, `mise.toml` and `hk.pkl`. Check the default in the tool's
+`mise.toml` and `hk.pkl`. Check the default in the tool's
 source at the version in use (see [External Tools](#external-tools)), not in its
 documentation.
 
