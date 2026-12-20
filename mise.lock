@@ -296,10 +296,10 @@ checksum = "sha256:61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6
 url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz"
 
 [[tools."npm:semantic-release"]]
-version = "26.0.2"
-aube = { path = ".mise/locks/npm-semantic-release/26.0.2", digest = "sha256:34eee31d007ec31690fd099cea3c07acfb9039729a99e6cc9aad9afd70a696d8" }
+version = "26.0.3"
+aube = { path = ".mise/locks/npm-semantic-release/26.0.3", digest = "sha256:a1685bbdf7d6c4988d74fa2642c0d84601554df9fd570a314955f70afb041709" }
 backend = "npm:semantic-release"
-specifiers = ["26.0.2"]
+specifiers = ["26.0.3"]
 
 [tools."npm:semantic-release".provenance]
 repository = "github.com/semantic-release/semantic-release"
