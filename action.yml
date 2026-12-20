@@ -38,12 +38,12 @@ inputs:
   deploy-triggers:
     description: >-
       Explicitly apply configured routes, domains and other triggers after production deployment.
-    default: "false"
+    default: 'false'
   provision:
     description: >-
       production-strategy deploy only: false passes --no-provision, so cf does not create resources
       for bindings that need them.
-    default: "true"
+    default: 'true'
   durable-objects-code-update-mode:
     description: >-
       Production only: immediate or deferred, how active Durable Objects adopt the new code.

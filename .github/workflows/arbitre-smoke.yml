@@ -1,5 +1,5 @@
 name: Arbitre Smoke
-"on":
+'on':
   # This workflow lets arbitre check a call of the composite action via `uses: $/`.
   # It is intentionally triggered by an unlikely repository_dispatch type instead of normal CI
   # events.
@@ -18,7 +18,7 @@ jobs:
       group: arbitre-smoke-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
     permissions:
-      contents: read # for checkout
+      contents: read  # for checkout
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1

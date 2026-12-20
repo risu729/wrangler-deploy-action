@@ -1,5 +1,5 @@
 export default {
-	fetch() {
-		return new Response("ok");
-	},
+  fetch() {
+    return new Response("ok");
+  },
 };
