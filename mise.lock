@@ -304,7 +304,7 @@ url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz"
 
 [[tools."npm:semantic-release"]]
 version = "26.0.3"
-aube = { path = ".mise/locks/npm-semantic-release/26.0.3", digest = "sha256:a1685bbdf7d6c4988d74fa2642c0d84601554df9fd570a314955f70afb041709" }
+aube = { path = ".mise/locks/npm-semantic-release/26.0.3", digest = "sha256:f92a69b18be1edd78a4994632ebd63b68a6b898e55d4edba82f78dfcdf5beff3" }
 backend = "npm:semantic-release"
 specifiers = ["26.0.3"]
 
