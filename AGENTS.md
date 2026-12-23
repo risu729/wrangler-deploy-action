@@ -252,24 +252,26 @@ in [Change Workflow](#change-workflow).
 ## Renovate Pull Requests
 
 The handbook decides [who acts on an update][repository-ownership] and describes
-the [daily review][daily-review]. Repos maintains this repository, so it handles
-every update here.
+the [daily review][daily-review]. The Repos project maintains this repository,
+so it handles every update here.
 
 Renovate automerges what its settings allow; do not merge those PRs by hand. For
 a major update, or a grouped PR containing one (risu, 2026-12-20):
 
 - Read the release notes and changelog, and the source at the new version when
-  they are unclear. Check how the update affects this repository or its callers.
+  they are unclear. Check how the update affects this repository and its
+  callers.
 - When it needs a code or configuration change, or brings a feature worth
   adopting, make the change in a separate PR. Include the update itself there
   when both must land together.
 - Merge it once nothing is left to change, following the merge rules in
   [Change Workflow](#change-workflow).
-- A major update that changes what this repository publishes is never merged by
-  an agent.
+- An agent never merges a major update that changes what this repository
+  publishes, whether in Renovate's PR or its own. Prepare what it needs, then
+  report it to the owner.
 
-Never push to, close or reopen a Renovate branch; request a rebase from Renovate
-instead.
+Never push to a Renovate branch, or close or reopen its PR; request a rebase
+from Renovate instead.
 
 Renovate automerges a minor or patch `cf` update in the fixture's
 [`package.json`](tests/fixtures/worker/package.json) once CI passes, and a major
@@ -289,12 +291,13 @@ checks pass (renovate-config 3.23.4 and later keep Renovate's default
 check or is a major update.
 
 When a Renovate PR fails, find the root cause instead of retrying. The same
-update often lands in several of the repositories at once, for example a shared
-dev tool such as hk or mise. Check the same update in the other repositories,
-fix the cause once, and apply the same fix to every affected repository. When
-the cause is in a shared configuration repository, fix it there with a `fix:` or
-`feat:` commit so that a release is published; consumers receive it through the
-Renovate update of their pin.
+update often lands in several of risu729's repositories at once, for example a
+shared dev tool such as hk or mise. Check the same update in the other
+repositories, fix the cause once, and apply the same fix to every affected
+repository where [repository ownership][repository-ownership] assigns the update
+to Repos. When the cause is in a shared configuration repository, fix it there
+with a `fix:` or `feat:` commit so that a release is published; consumers
+receive it through the Renovate update of their pin.
 
 [repository-ownership]: https://github.com/risu729/handbook/blob/main/agents/repository-ownership.md
 [daily-review]: https://github.com/risu729/handbook/blob/main/agents/scheduled-tasks.md
