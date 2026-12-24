@@ -105,7 +105,7 @@ squash commit message when merging; the PR description is not part of the
 squash commit. Tags look like `v3.0.3`; there are no moving major tags. Callers
 reference the exact tag, for example
 `uses: risu729/wrangler-deploy-action@v4.2.0`, and their
-`.github/workflows/actions.lock` records its commit (hk-config ADR 0005). They
+`.github/workflows/actions.lock` records its commit (repo-checks ADR 0005). They
 receive a release only when Renovate updates that tag. The README examples use
 the placeholder `vX.Y.Z` on purpose instead of a real tag, so no Renovate
 custom manager updates them. The steps of `action.yml` reference actions by
@@ -222,22 +222,22 @@ released version, and Renovate updates the pin.
 - [renovate-config](https://github.com/risu729/renovate-config) provides the
   Renovate preset. Consumers extend it, for example
   `extends: ["github>risu729/renovate-config#3.23.3"]`.
-- [hk-config](https://github.com/risu729/hk-config) provides hk `presets.pkl`
-  and `helpers.pkl`. Consumers amend and import them in `hk.pkl` by tagged URL,
-  for example
-  `https://raw.githubusercontent.com/risu729/hk-config/v3.1.0/presets.pkl`.
+- [repo-checks](https://github.com/risu729/repo-checks) provides hk
+  `presets.pkl` and `helpers.pkl`. Consumers amend and import them in `hk.pkl`
+  by tagged URL, for example
+  `https://raw.githubusercontent.com/risu729/repo-checks/v3.1.0/presets.pkl`.
 - [tsconfigs](https://github.com/risu729/tsconfigs) provides the npm package
   `@risu729/tsconfigs`. This repository has no TypeScript and does not use it.
 
-This repository uses renovate-config and hk-config.
+This repository uses renovate-config and repo-checks.
 [dotfiles](https://github.com/risu729/dotfiles),
 [github-notification-cleanup](https://github.com/risu729/github-notification-cleanup)
 and [fuyugomori](https://github.com/risu729/fuyugomori) consume all three shared
 configurations and call this action.
 [railnet](https://github.com/risu729/railnet) consumes the shared configurations
 and calls this action. The shared configuration repositories also consume each
-other: renovate-config uses hk-config and tsconfigs, tsconfigs uses
-renovate-config and hk-config, and hk-config uses renovate-config.
+other: renovate-config uses repo-checks and tsconfigs, tsconfigs uses
+renovate-config and repo-checks, and repo-checks uses renovate-config.
 
 This action is also called by other repositories of risu729. Before a change
 that callers may notice, check every caller that is not archived. The handbook
