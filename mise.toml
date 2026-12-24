@@ -57,7 +57,9 @@ run = "hk {% if usage.lint %}check{% else %}fix{% endif %} {% if env.GITHUB_ACTI
 
 [tasks.test]
 description = "Run deploy action tests."
-run = "bats tests/deploy.bats"
+# Bats polls for a free slot once per second, so use more jobs than CPUs. With one
+# test file, --no-parallelize-across-files avoids the GNU parallel dependency.
+run = "bats --jobs 16 --no-parallelize-across-files tests/deploy.bats"
 
 [tasks.release]
 description = "Publish a release from CI using Conventional Commits."
