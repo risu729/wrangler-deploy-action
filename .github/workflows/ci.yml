@@ -123,7 +123,7 @@ jobs:
         uses: jdx/mise-action@v5.6.2
         with:
           version: 2026.12.15
-          install_args: node bun
+          install_args: node bun jq
       - name: Build real fixture with pinned cf
         run: mise run --skip-tools integration:build
       - name: Validate prebuilt Worker with the action
