@@ -15,7 +15,7 @@ arbitre = "v3.1.0"
 # required for arbitre
 shellcheck = "0.12.0"
 gh-actions-lock = "0.5.1"
-tombi = "1.12.2"
+tombi = "1.12.3"
 rumdl = "0.4.3"
 shfmt = "3.15.0"
 betterleaks = "v2.0.3"
@@ -58,12 +58,14 @@ usage = '''
 flag "--lint" help="Run hk check instead of fix"
 '''
 # In GitHub Actions, hk also reports findings as annotations and a job summary.
-# There it also runs hk's `ci` profile (GitHub API checks, hk-config ADR 0004).
+# There it also runs hk's `ci` profile (GitHub API checks, repo-checks ADR 0004).
 run = "hk {% if usage.lint %}check{% else %}fix{% endif %} {% if env.GITHUB_ACTIONS is defined %}--github-annotations --profile ci {% endif %}--all --no-progress --no-fail-fast"
 
 [tasks.test]
 description = "Run deploy action tests."
-run = "bats tests/deploy.bats"
+# Bats polls for a free slot once per second, so use more jobs than CPUs. With one
+# test file, --no-parallelize-across-files avoids the GNU parallel dependency.
+run = "bats --jobs 16 --no-parallelize-across-files tests/deploy.bats"
 
 [tasks.release]
 description = "Publish a release from CI using Conventional Commits."
