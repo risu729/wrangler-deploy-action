@@ -1,8 +1,8 @@
 amends
-  "package://github.com/risu729/repo-checks/releases/download/v12.0.0/repo-checks@12.0.0#/presets.pkl"
+  "package://github.com/risu729/repo-checks/releases/download/v12.1.0/repo-checks@12.1.0#/presets.pkl"
 
 import
-  "package://github.com/risu729/repo-checks/releases/download/v12.0.0/repo-checks@12.0.0#/helpers.pkl"
+  "package://github.com/risu729/repo-checks/releases/download/v12.1.0/repo-checks@12.1.0#/helpers.pkl"
 
 local picked =
   helpers.withNativeOxfmt(
@@ -14,6 +14,7 @@ local picked =
       "rumdl"
       "ryl"
       "shell"
+      "cf-config"
       "mise"
       "betterleaks"
       "repository"
