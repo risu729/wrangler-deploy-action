@@ -224,8 +224,8 @@ released version, and Renovate updates the pin.
   `extends: ["github>risu729/renovate-config#3.23.3"]`.
 - [repo-checks](https://github.com/risu729/repo-checks) provides hk
   `presets.pkl` and `helpers.pkl`. Consumers amend and import them in `hk.pkl`
-  by tagged URL, for example
-  `https://raw.githubusercontent.com/risu729/repo-checks/v3.1.0/presets.pkl`.
+  from the package of a release, for example
+  `package://github.com/risu729/repo-checks/releases/download/v12.0.0/repo-checks@12.0.0#/presets.pkl`.
 - [tsconfigs](https://github.com/risu729/tsconfigs) provides the npm package
   `@risu729/tsconfigs`. This repository has no TypeScript and does not use it.
 

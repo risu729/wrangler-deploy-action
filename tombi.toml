@@ -1,5 +1,0 @@
-#:schema tombi://www.schemastore.org/tombi.json
-# ref: https://tombi-toml.github.io/tombi/docs/configuration/
-
-# Shared by risu729 projects; keep this at the repo-checks release that hk.pkl amends.
-extends = ["https://raw.githubusercontent.com/risu729/repo-checks/v11.2.0/tombi.toml"]
