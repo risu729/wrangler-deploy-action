@@ -27,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install mise
-        uses: jdx/mise-action@v5.7.0
+        uses: jdx/mise-action@v5.7.1
         with:
           version: 2026.12.19
       - name: Lint
@@ -46,7 +46,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install mise
-        uses: jdx/mise-action@v5.7.0
+        uses: jdx/mise-action@v5.7.1
         with:
           version: 2026.12.19
       - name: Test
@@ -120,7 +120,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install mise
-        uses: jdx/mise-action@v5.7.0
+        uses: jdx/mise-action@v5.7.1
         with:
           version: 2026.12.19
           install_args: node bun jq
